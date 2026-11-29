@@ -9,8 +9,8 @@ export default function AdminLoginPage() {
   const { user, login, isDemoMode } = useAuth();
   const router = useRouter();
 
-  const [email, setEmail] = useState('admin@alfaisalperfumes.com');
-  const [password, setPassword] = useState('admin123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -65,15 +65,15 @@ export default function AdminLoginPage() {
           </p>
         </div>
 
-        {/* Demo Mode Notice */}
+        {/* Configuration Notice */}
         {isDemoMode && (
           <div className="p-4 rounded-2xl bg-[#EFE8DC]/80 border border-[#B08D57]/40 text-xs text-[#1A1A1A] space-y-1">
             <div className="flex items-center gap-2 font-semibold text-[#8F6F3E]">
               <span>✦</span>
-              <span>Local Demo Preview Mode Active</span>
+              <span>Firebase Authentication Not Configured</span>
             </div>
             <p className="text-[11px] text-[#6B6459] leading-relaxed">
-              Firebase credentials have not been added to <code className="bg-white/80 px-1 py-0.5 rounded text-[#1A1A1A]">.env.local</code> yet. You can sign in with any demo credentials to explore all admin modules.
+              Firebase credentials have not been added to <code className="bg-white/80 px-1 py-0.5 rounded text-[#1A1A1A]">.env.local</code> yet. Add your <code className="bg-white/80 px-1 py-0.5 rounded text-[#1A1A1A]">NEXT_PUBLIC_FIREBASE_*</code> variables to sign in.
             </p>
           </div>
         )}

@@ -25,7 +25,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType>({
   user: null,
   loading: true,
-  isDemoMode: true,
+  isDemoMode: false,
   login: async () => {},
   logout: async () => {},
   changePassword: async () => {},
@@ -36,23 +36,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // If Firebase credentials are not yet configured in .env.local, check for local demo session
     if (!isFirebaseConfigured) {
-      try {
-        const storedDemo = localStorage.getItem('alfaisal_demo_admin');
-        if (storedDemo) {
-          const parsed = JSON.parse(storedDemo);
-          setUser({
-            uid: 'demo-admin-id',
-            email: parsed.email || 'admin@alfaisalperfumes.com',
-            displayName: 'Alfaisal Admin',
-          } as unknown as User);
-        }
-      } catch (err) {
-        console.warn('Demo session note:', err);
-      } finally {
-        setLoading(false);
-      }
+      setLoading(false);
       return;
     }
 
@@ -83,20 +68,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = async (email: string, password: string) => {
-    // If in demo preview mode (no Firebase keys configured yet)
     if (!isFirebaseConfigured) {
-      if (!email.trim() || !password.trim()) {
-        throw new Error('Please enter an email and password.');
-      }
-      const demoUser = {
-        uid: 'demo-admin-id',
-        email: email.trim(),
-        displayName: 'Alfaisal Admin',
-      } as unknown as User;
-
-      setUser(demoUser);
-      localStorage.setItem('alfaisal_demo_admin', JSON.stringify({ email: email.trim() }));
-      return;
+      throw new Error('Firebase Authentication is not configured.');
     }
 
     // Live Firebase login
@@ -104,13 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async () => {
-    if (!isFirebaseConfigured) {
-      localStorage.removeItem('alfaisal_demo_admin');
-      setUser(null);
-      return;
-    }
-
-    if (auth && Object.keys(auth).length > 0) {
+    if (isFirebaseConfigured && auth && Object.keys(auth).length > 0) {
       await signOut(auth);
     }
     setUser(null);
@@ -118,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const changePassword = async (newPassword: string) => {
     if (!isFirebaseConfigured) {
-      return; // No-op in demo preview mode
+      throw new Error('Firebase Authentication is not configured.');
     }
     if (!auth?.currentUser) throw new Error('No user logged in');
     await updatePassword(auth.currentUser, newPassword);
