@@ -3,7 +3,7 @@
 import { useState, useRef } from 'react';
 import Image from 'next/image';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
-import { storage } from '@/lib/firebase';
+import { auth, isFirebaseConfigured, storage } from '@/lib/firebase';
 
 interface ImageUploadProps {
   label?: string;
@@ -45,6 +45,44 @@ export default function ImageUpload({
 
     try {
       setUploading(true);
+
+      if (!isFirebaseConfigured || !auth?.currentUser) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          if (event.target?.result) {
+            onChange(event.target.result as string);
+          }
+          setUploading(false);
+        };
+        reader.onerror = () => {
+          setError('Unable to read the selected image file.');
+          setUploading(false);
+        };
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      const idToken = await auth.currentUser.getIdToken();
+      const guardRes = await fetch('/api/admin/upload-guard', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify({
+          folder,
+          fileSize: file.size,
+          mimeType: file.type,
+        }),
+      });
+
+      if (!guardRes.ok) {
+        const guardData = (await guardRes.json().catch(() => ({}))) as { error?: string };
+        setError(guardData.error || 'Upload was blocked by server security checks.');
+        setUploading(false);
+        return;
+      }
+
       const filename = `${folder}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
       const storageRef = ref(storage, filename);
       const uploadTask = uploadBytesResumable(storageRef, file);

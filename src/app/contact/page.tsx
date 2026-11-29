@@ -4,7 +4,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import PublicLayout from '@/components/layout/PublicLayout';
 import { useSettings } from '@/hooks/useSettings';
-import { getFragrances, submitInquiry } from '@/lib/firestore';
+import { getFragrances } from '@/lib/firestore';
 import { Fragrance } from '@/types';
 import { QUANTITY_RANGES } from '@/lib/constants';
 import { buildWhatsAppUrl } from '@/lib/utils';
@@ -132,14 +132,71 @@ function ContactFormContent() {
 
     setSubmitting(true);
     try {
-      await submitInquiry(parsedPayload.data);
+      const response = await fetch('/api/inquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...parsedPayload.data,
+          website_anti_bot_check: honeypot,
+        }),
+      });
+
+      const data = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        id?: string;
+        demo?: boolean;
+        error?: string;
+        retryAfterSeconds?: number;
+      };
+
+      if (response.status === 429) {
+        const retryHeader = response.headers.get('Retry-After');
+        const retrySeconds =
+          data.retryAfterSeconds ?? (retryHeader ? parseInt(retryHeader, 10) : undefined);
+        const waitHint =
+          retrySeconds && Number.isFinite(retrySeconds) && retrySeconds > 0
+            ? ` Please wait ${retrySeconds} seconds before trying again.`
+            : '';
+        setErrorMessage(
+          (data.error || 'Too many inquiry requests.') +
+            (data.error?.includes('wait') ? '' : waitHint)
+        );
+        return;
+      }
+
+      if (!response.ok || !data.ok) {
+        setErrorMessage(
+          data.error || 'Unable to submit your inquiry right now. Please try again.'
+        );
+        return;
+      }
+
+      if (data.demo && typeof window !== 'undefined') {
+        try {
+          const current = JSON.parse(
+            localStorage.getItem('alfaisal_demo_col_inquiries') || '[]'
+          );
+          current.unshift({
+            id: data.id || `demo_${Date.now()}`,
+            ...parsedPayload.data,
+            status: 'New',
+            notes: '',
+            read: false,
+            createdAt: new Date().toISOString(),
+          });
+          localStorage.setItem('alfaisal_demo_col_inquiries', JSON.stringify(current));
+        } catch {
+          // Ignore localStorage failures in demo mode
+        }
+      }
 
       sessionStorage.setItem('last_inquiry_submit', Date.now().toString());
       setSubmitted(true);
     } catch (err: unknown) {
       console.error('Submission error:', err);
-      // Even if Firestore offline, show smooth graceful feedback
-      setSubmitted(true);
+      setErrorMessage(
+        'Network error while submitting your inquiry. Please check your connection and try again.'
+      );
     } finally {
       setSubmitting(false);
     }

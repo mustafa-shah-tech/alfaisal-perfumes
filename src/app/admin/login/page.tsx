@@ -20,15 +20,67 @@ export default function AdminLoginPage() {
     }
   }, [user, isAdmin, router]);
 
+  const callLoginGuard = async (
+    action: 'check' | 'record_failure' | 'record_success',
+    normalizedEmail: string
+  ) => {
+    const response = await fetch('/api/auth/login-guard', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, email: normalizedEmail }),
+    });
+    const data = (await response.json().catch(() => ({}))) as {
+      ok?: boolean;
+      error?: string;
+      retryAfterSeconds?: number;
+    };
+    return { status: response.status, ok: response.ok, data };
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
 
+    const normalizedEmail = email.trim().toLowerCase();
+
     try {
-      await login(email.trim(), password);
+      if (!isDemoMode) {
+        const guardCheck = await callLoginGuard('check', normalizedEmail);
+        if (guardCheck.status === 429) {
+          setError(
+            guardCheck.data.error ||
+              'Too many login attempts. Please wait 15 minutes before trying again.'
+          );
+          return;
+        }
+        if (!guardCheck.ok) {
+          setError(guardCheck.data.error || 'Unable to verify login attempt. Please try again.');
+          return;
+        }
+      }
+
+      await login(normalizedEmail, password);
+
+      if (!isDemoMode) {
+        await callLoginGuard('record_success', normalizedEmail).catch(() => undefined);
+      }
+
       router.push('/admin');
     } catch (err: unknown) {
+      if (!isDemoMode) {
+        const failureGuard = await callLoginGuard('record_failure', normalizedEmail).catch(
+          () => null
+        );
+        if (failureGuard?.status === 429) {
+          setError(
+            failureGuard.data.error ||
+              'Too many failed login attempts. Please wait 15 minutes before trying again.'
+          );
+          return;
+        }
+      }
+
       const errorObj = err as { message?: string; code?: string };
       console.error('Login error:', err);
       if (errorObj?.code === 'auth/invalid-credential' || errorObj?.code === 'auth/wrong-password') {
