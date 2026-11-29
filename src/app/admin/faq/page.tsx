@@ -5,6 +5,8 @@ import { getFAQs, addDocument, updateDocument, deleteDocument } from '@/lib/fire
 import { faqSchema } from '@/lib/validation';
 import { FAQ } from '@/types';
 import ConfirmDialog from '@/components/admin/ConfirmDialog';
+import { useToast } from '@/components/ui/Toast';
+import { logger } from '@/lib/logger';
 
 const EMPTY_FAQ: Omit<FAQ, 'id'> = {
   question: '',
@@ -15,13 +17,13 @@ const EMPTY_FAQ: Omit<FAQ, 'id'> = {
 
 export default function AdminFAQPage() {
   const [faqs, setFaqs] = useState<FAQ[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState<Omit<FAQ, 'id'>>(EMPTY_FAQ);
   const [saving, setSaving] = useState(false);
-  const [toast, setToast] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<FAQ | null>(null);
+  const { success: showSuccess, error: showError } = useToast();
 
   const loadData = async () => {
     try {
@@ -29,15 +31,31 @@ export default function AdminFAQPage() {
       const data = await getFAQs(false);
       setFaqs(data);
     } catch (err) {
-      console.warn('Load FAQs error:', err);
+      logger.warn('Load FAQs error:', err);
+      showError('Failed to load FAQs.');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadData();
-  }, []);
+    let active = true;
+    async function init() {
+      try {
+        const data = await getFAQs(false);
+        if (active) setFaqs(data);
+      } catch (err) {
+        logger.warn('Load FAQs error:', err);
+        if (active) showError('Failed to load FAQs.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    init();
+    return () => {
+      active = false;
+    };
+  }, [showError]);
 
   const handleOpenAdd = () => {
     setEditingId(null);
@@ -61,28 +79,26 @@ export default function AdminFAQPage() {
     if (!formData.question.trim() || !formData.answer.trim()) return;
 
     setSaving(true);
-    setToast('');
 
     try {
       const parsed = faqSchema.safeParse(formData);
       if (!parsed.success) {
-        setToast(parsed.error.issues[0]?.message || 'Invalid FAQ entry.');
+        showError(parsed.error.issues[0]?.message || 'Invalid FAQ entry.');
         return;
       }
 
       if (editingId) {
         await updateDocument('faqs', editingId, parsed.data);
-        setToast('FAQ question updated!');
+        showSuccess('FAQ question updated!');
       } else {
         await addDocument('faqs', parsed.data);
-        setToast('New FAQ question added!');
+        showSuccess('New FAQ question added!');
       }
       setIsEditing(false);
       await loadData();
-      setTimeout(() => setToast(''), 3000);
     } catch (err) {
-      console.error('Save FAQ error:', err);
-      setToast('Failed to save FAQ.');
+      logger.error('Save FAQ error:', err);
+      showError('Failed to save FAQ.');
     } finally {
       setSaving(false);
     }
@@ -92,12 +108,12 @@ export default function AdminFAQPage() {
     if (!deleteTarget) return;
     try {
       await deleteDocument('faqs', deleteTarget.id);
-      setToast('FAQ deleted.');
+      showSuccess('FAQ deleted.');
       setDeleteTarget(null);
       await loadData();
-      setTimeout(() => setToast(''), 3000);
     } catch (err) {
-      console.error('Delete error:', err);
+      logger.error('Delete error:', err);
+      showError('Failed to delete FAQ.');
     }
   };
 
@@ -123,12 +139,6 @@ export default function AdminFAQPage() {
           </button>
         )}
       </div>
-
-      {toast && (
-        <div className="p-4 rounded-xl bg-green-50 border border-green-200 text-xs font-semibold text-green-800 animate-fadeIn">
-          {toast}
-        </div>
-      )}
 
       {/* Edit Form */}
       {isEditing && (

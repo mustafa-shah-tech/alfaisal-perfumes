@@ -11,6 +11,8 @@ import {
   sanitizeTel,
 } from '@/lib/validation';
 import ConfirmDialog from '@/components/admin/ConfirmDialog';
+import { useToast } from '@/components/ui/Toast';
+import { logger } from '@/lib/logger';
 
 export default function AdminInquiriesPage() {
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
@@ -20,23 +22,26 @@ export default function AdminInquiriesPage() {
   const [selectedInquiry, setSelectedInquiry] = useState<Inquiry | null>(null);
   const [notesDraft, setNotesDraft] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<Inquiry | null>(null);
-  const [toast, setToast] = useState('');
-
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const data = await getInquiries();
-      setInquiries(data);
-    } catch (err) {
-      console.warn('Error loading inquiries:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { success: showSuccess, error: showError } = useToast();
 
   useEffect(() => {
-    loadData();
-  }, []);
+    let active = true;
+    async function init() {
+      try {
+        const data = await getInquiries();
+        if (active) setInquiries(data);
+      } catch (err) {
+        logger.warn('Error loading inquiries:', err);
+        if (active) showError('Failed to load inquiries.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    init();
+    return () => {
+      active = false;
+    };
+  }, [showError]);
 
   const handleSelectInquiry = async (item: Inquiry) => {
     setSelectedInquiry(item);
@@ -50,7 +55,8 @@ export default function AdminInquiriesPage() {
           prev.map((inq) => (inq.id === item.id ? { ...inq, read: true } : inq))
         );
       } catch (err) {
-        console.warn('Could not mark inquiry read:', err);
+        logger.warn('Could not mark inquiry read:', err);
+        showError('Could not mark inquiry as read.');
       }
     }
   };
@@ -58,7 +64,10 @@ export default function AdminInquiriesPage() {
   const handleStatusChange = async (newStatus: InquiryStatus) => {
     if (!selectedInquiry) return;
     const parsed = inquiryUpdateSchema.safeParse({ status: newStatus });
-    if (!parsed.success) return;
+    if (!parsed.success) {
+      showError('Invalid status value.');
+      return;
+    }
 
     try {
       await updateDocument('inquiries', selectedInquiry.id, parsed.data);
@@ -66,10 +75,10 @@ export default function AdminInquiriesPage() {
       setInquiries((prev) =>
         prev.map((inq) => (inq.id === selectedInquiry.id ? { ...inq, status: newStatus } : inq))
       );
-      setToast(`Status updated to "${newStatus}"`);
-      setTimeout(() => setToast(''), 3000);
+      showSuccess(`Status updated to "${newStatus}"`);
     } catch (err) {
-      console.error('Update status error:', err);
+      logger.error('Update status error:', err);
+      showError('Failed to update inquiry status.');
     }
   };
 
@@ -77,7 +86,7 @@ export default function AdminInquiriesPage() {
     if (!selectedInquiry) return;
     const parsed = inquiryUpdateSchema.safeParse({ notes: notesDraft });
     if (!parsed.success) {
-      setToast(parsed.error.issues[0]?.message || 'Notes exceed maximum length.');
+      showError(parsed.error.issues[0]?.message || 'Notes exceed maximum length.');
       return;
     }
 
@@ -90,10 +99,10 @@ export default function AdminInquiriesPage() {
           inq.id === selectedInquiry.id ? { ...inq, notes: savedNotes } : inq
         )
       );
-      setToast('Internal notes saved.');
-      setTimeout(() => setToast(''), 3000);
+      showSuccess('Internal notes saved.');
     } catch (err) {
-      console.error('Save notes error:', err);
+      logger.error('Save notes error:', err);
+      showError('Failed to save internal notes.');
     }
   };
 
@@ -101,7 +110,10 @@ export default function AdminInquiriesPage() {
     e.stopPropagation();
     const newRead = !item.read;
     const parsed = inquiryUpdateSchema.safeParse({ read: newRead });
-    if (!parsed.success) return;
+    if (!parsed.success) {
+      showError('Invalid read status.');
+      return;
+    }
 
     try {
       await updateDocument('inquiries', item.id, parsed.data);
@@ -112,7 +124,8 @@ export default function AdminInquiriesPage() {
         setSelectedInquiry({ ...selectedInquiry, read: newRead });
       }
     } catch (err) {
-      console.warn('Toggle read error:', err);
+      logger.warn('Toggle read error:', err);
+      showError('Failed to update read status.');
     }
   };
 
@@ -124,11 +137,11 @@ export default function AdminInquiriesPage() {
         setSelectedInquiry(null);
       }
       setInquiries((prev) => prev.filter((inq) => inq.id !== deleteTarget.id));
-      setToast('Inquiry removed.');
+      showSuccess('Inquiry removed.');
       setDeleteTarget(null);
-      setTimeout(() => setToast(''), 3000);
     } catch (err) {
-      console.error('Delete inquiry error:', err);
+      logger.error('Delete inquiry error:', err);
+      showError('Failed to delete inquiry.');
     }
   };
 
@@ -175,12 +188,6 @@ export default function AdminInquiriesPage() {
           Export CSV ({inquiries.length})
         </button>
       </div>
-
-      {toast && (
-        <div className="p-4 rounded-xl bg-green-50 border border-green-200 text-xs font-semibold text-green-800 animate-fadeIn">
-          {toast}
-        </div>
-      )}
 
       {/* Filter and Search Bar */}
       <div className="bg-white rounded-2xl p-4 border border-[#E3DACB] flex flex-col sm:flex-row items-center justify-between gap-4">

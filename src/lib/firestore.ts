@@ -18,6 +18,7 @@ import {
   DocumentData,
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './firebase';
+import { logger } from './logger';
 import { inquiryCreateSchema, seoSlugSchema } from './validation';
 import type {
   SiteSettings,
@@ -59,7 +60,7 @@ export async function getDocument<T>(collectionName: string, docId: string): Pro
       return { id: docSnap.id, ...docSnap.data() } as T;
     }
   } catch (err) {
-    console.warn(`Firestore getDocument notice (${collectionName}/${docId}):`, err);
+    logger.warn(`Firestore getDocument notice (${collectionName}/${docId}):`, err);
   }
   return null;
 }
@@ -86,7 +87,7 @@ export async function getCollection<T>(
     const snapshot = await getDocs(q);
     return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }) as T);
   } catch (err) {
-    console.warn(`Firestore getCollection notice (${collectionName}):`, err);
+    logger.warn(`Firestore getCollection notice (${collectionName}):`, err);
     return [];
   }
 }
@@ -275,7 +276,7 @@ export async function getInquiries(): Promise<Inquiry[]> {
 export async function getPageSEO(slug: string): Promise<PageSEO | null> {
   const parsed = seoSlugSchema.safeParse(slug);
   if (!parsed.success) {
-    console.warn(`Invalid SEO slug requested: ${slug}`);
+    logger.warn(`Invalid SEO slug requested: ${slug}`);
     return null;
   }
   return getDocument<PageSEO>('seo', parsed.data);

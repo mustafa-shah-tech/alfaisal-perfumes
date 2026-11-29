@@ -6,12 +6,14 @@ import { siteSettingsSchema } from '@/lib/validation';
 import { SiteSettings } from '@/types';
 import ImageUpload from '@/components/admin/ImageUpload';
 import { DEFAULT_SETTINGS } from '@/hooks/useSettings';
+import { useToast } from '@/components/ui/Toast';
+import { logger } from '@/lib/logger';
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SETTINGS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [toast, setToast] = useState('');
+  const { success: showSuccess, error: showError } = useToast();
 
   useEffect(() => {
     async function load() {
@@ -26,18 +28,18 @@ export default function AdminSettingsPage() {
           });
         }
       } catch (err) {
-        console.warn('Could not load settings:', err);
+        logger.warn('Could not load settings:', err);
+        showError('Failed to load site settings.');
       } finally {
         setLoading(false);
       }
     }
     load();
-  }, []);
+  }, [showError]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    setToast('');
 
     try {
       const parsed = siteSettingsSchema.safeParse({
@@ -67,17 +69,16 @@ export default function AdminSettingsPage() {
       });
 
       if (!parsed.success) {
-        setToast(parsed.error.issues[0]?.message || 'Invalid site settings.');
+        showError(parsed.error.issues[0]?.message || 'Invalid site settings.');
         return;
       }
 
       await setDocument('settings', 'general', parsed.data);
       setSettings(parsed.data);
-      setToast('Site settings saved successfully!');
-      setTimeout(() => setToast(''), 4000);
+      showSuccess('Site settings saved successfully!');
     } catch (err) {
-      console.error('Save error:', err);
-      setToast('Error saving settings. Please try again.');
+      logger.error('Save error:', err);
+      showError('Error saving settings. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -107,12 +108,6 @@ export default function AdminSettingsPage() {
           {saving ? 'Saving Changes...' : 'Save Settings'}
         </button>
       </div>
-
-      {toast && (
-        <div className="p-4 rounded-xl bg-green-50 border border-green-200 text-xs font-semibold text-green-800 animate-fadeIn">
-          {toast}
-        </div>
-      )}
 
       {/* Brand Identity Card */}
       <div className="bg-white rounded-3xl p-8 border border-[#E3DACB] shadow-sm space-y-6">

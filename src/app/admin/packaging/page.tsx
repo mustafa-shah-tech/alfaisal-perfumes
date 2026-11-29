@@ -7,6 +7,8 @@ import { PackagingOption } from '@/types';
 import ImageUpload from '@/components/admin/ImageUpload';
 import ConfirmDialog from '@/components/admin/ConfirmDialog';
 import { placeholderImage } from '@/lib/utils';
+import { useToast } from '@/components/ui/Toast';
+import { logger } from '@/lib/logger';
 
 const EMPTY_PACKAGING: Omit<PackagingOption, 'id'> = {
   title: '',
@@ -18,13 +20,13 @@ const EMPTY_PACKAGING: Omit<PackagingOption, 'id'> = {
 
 export default function AdminPackagingPage() {
   const [items, setItems] = useState<PackagingOption[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState<Omit<PackagingOption, 'id'>>(EMPTY_PACKAGING);
   const [saving, setSaving] = useState(false);
-  const [toast, setToast] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<PackagingOption | null>(null);
+  const { success: showSuccess, error: showError } = useToast();
 
   const loadData = async () => {
     try {
@@ -32,15 +34,31 @@ export default function AdminPackagingPage() {
       const data = await getPackagingOptions(false);
       setItems(data);
     } catch (err) {
-      console.warn('Load packaging error:', err);
+      logger.warn('Load packaging error:', err);
+      showError('Failed to load packaging options.');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadData();
-  }, []);
+    let active = true;
+    async function init() {
+      try {
+        const data = await getPackagingOptions(false);
+        if (active) setItems(data);
+      } catch (err) {
+        logger.warn('Load packaging error:', err);
+        if (active) showError('Failed to load packaging options.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    init();
+    return () => {
+      active = false;
+    };
+  }, [showError]);
 
   const handleOpenAdd = () => {
     setEditingId(null);
@@ -65,22 +83,20 @@ export default function AdminPackagingPage() {
     if (!formData.title.trim()) return;
 
     setSaving(true);
-    setToast('');
 
     try {
       if (editingId) {
         await updateDocument('packagingOptions', editingId, formData);
-        setToast(`Packaging option "${formData.title}" updated!`);
+        showSuccess(`Packaging option "${formData.title}" updated!`);
       } else {
         await addDocument('packagingOptions', formData);
-        setToast(`Packaging option "${formData.title}" created!`);
+        showSuccess(`Packaging option "${formData.title}" created!`);
       }
       setIsEditing(false);
       await loadData();
-      setTimeout(() => setToast(''), 3000);
     } catch (err) {
-      console.error('Save packaging error:', err);
-      setToast('Failed to save packaging option.');
+      logger.error('Save packaging error:', err);
+      showError('Failed to save packaging option.');
     } finally {
       setSaving(false);
     }
@@ -90,12 +106,12 @@ export default function AdminPackagingPage() {
     if (!deleteTarget) return;
     try {
       await deleteDocument('packagingOptions', deleteTarget.id);
-      setToast(`Deleted "${deleteTarget.title}".`);
+      showSuccess(`Deleted "${deleteTarget.title}".`);
       setDeleteTarget(null);
       await loadData();
-      setTimeout(() => setToast(''), 3000);
     } catch (err) {
-      console.error('Delete error:', err);
+      logger.error('Delete error:', err);
+      showError('Failed to delete packaging option.');
     }
   };
 
@@ -121,12 +137,6 @@ export default function AdminPackagingPage() {
           </button>
         )}
       </div>
-
-      {toast && (
-        <div className="p-4 rounded-xl bg-green-50 border border-green-200 text-xs font-semibold text-green-800 animate-fadeIn">
-          {toast}
-        </div>
-      )}
 
       {/* Edit Form */}
       {isEditing && (

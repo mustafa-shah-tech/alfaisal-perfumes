@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { getTestimonials, addDocument, updateDocument, deleteDocument } from '@/lib/firestore';
 import { Testimonial } from '@/types';
 import ConfirmDialog from '@/components/admin/ConfirmDialog';
+import { useToast } from '@/components/ui/Toast';
+import { logger } from '@/lib/logger';
 
 const EMPTY_TESTIMONIAL: Omit<Testimonial, 'id'> = {
   name: '',
@@ -17,13 +19,13 @@ const EMPTY_TESTIMONIAL: Omit<Testimonial, 'id'> = {
 
 export default function AdminTestimonialsPage() {
   const [items, setItems] = useState<Testimonial[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState<Omit<Testimonial, 'id'>>(EMPTY_TESTIMONIAL);
   const [saving, setSaving] = useState(false);
-  const [toast, setToast] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<Testimonial | null>(null);
+  const { success: showSuccess, error: showError } = useToast();
 
   const loadData = async () => {
     try {
@@ -31,15 +33,31 @@ export default function AdminTestimonialsPage() {
       const data = await getTestimonials(false);
       setItems(data);
     } catch (err) {
-      console.warn('Load testimonials error:', err);
+      logger.warn('Load testimonials error:', err);
+      showError('Failed to load testimonials.');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadData();
-  }, []);
+    let active = true;
+    async function init() {
+      try {
+        const data = await getTestimonials(false);
+        if (active) setItems(data);
+      } catch (err) {
+        logger.warn('Load testimonials error:', err);
+        if (active) showError('Failed to load testimonials.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    init();
+    return () => {
+      active = false;
+    };
+  }, [showError]);
 
   const handleOpenAdd = () => {
     setEditingId(null);
@@ -66,22 +84,20 @@ export default function AdminTestimonialsPage() {
     if (!formData.name.trim() || !formData.text.trim()) return;
 
     setSaving(true);
-    setToast('');
 
     try {
       if (editingId) {
         await updateDocument('testimonials', editingId, formData);
-        setToast(`Testimonial from "${formData.name}" updated!`);
+        showSuccess(`Testimonial from "${formData.name}" updated!`);
       } else {
         await addDocument('testimonials', formData);
-        setToast(`Testimonial from "${formData.name}" added!`);
+        showSuccess(`Testimonial from "${formData.name}" added!`);
       }
       setIsEditing(false);
       await loadData();
-      setTimeout(() => setToast(''), 3000);
     } catch (err) {
-      console.error('Save testimonial error:', err);
-      setToast('Failed to save testimonial.');
+      logger.error('Save testimonial error:', err);
+      showError('Failed to save testimonial.');
     } finally {
       setSaving(false);
     }
@@ -91,12 +107,12 @@ export default function AdminTestimonialsPage() {
     if (!deleteTarget) return;
     try {
       await deleteDocument('testimonials', deleteTarget.id);
-      setToast(`Deleted testimonial from "${deleteTarget.name}".`);
+      showSuccess(`Deleted testimonial from "${deleteTarget.name}".`);
       setDeleteTarget(null);
       await loadData();
-      setTimeout(() => setToast(''), 3000);
     } catch (err) {
-      console.error('Delete error:', err);
+      logger.error('Delete error:', err);
+      showError('Failed to delete testimonial.');
     }
   };
 
@@ -122,12 +138,6 @@ export default function AdminTestimonialsPage() {
           </button>
         )}
       </div>
-
-      {toast && (
-        <div className="p-4 rounded-xl bg-green-50 border border-green-200 text-xs font-semibold text-green-800 animate-fadeIn">
-          {toast}
-        </div>
-      )}
 
       {/* Edit Form */}
       {isEditing && (

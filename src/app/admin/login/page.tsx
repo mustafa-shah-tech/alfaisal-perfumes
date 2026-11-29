@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
+import { logger } from '@/lib/logger';
 
 export default function AdminLoginPage() {
   const { user, isAdmin, authError, login, isDemoMode } = useAuth();
@@ -81,14 +82,25 @@ export default function AdminLoginPage() {
         }
       }
 
-      const errorObj = err as { message?: string; code?: string };
-      console.error('Login error:', err);
-      if (errorObj?.code === 'auth/invalid-credential' || errorObj?.code === 'auth/wrong-password') {
-        setError('Invalid email or password. Please verify your credentials.');
-      } else if (errorObj?.code === 'auth/user-not-found') {
-        setError('No administrator account found with this email.');
+      const errorCode =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code)
+          : '';
+      logger.error('Admin login error:', errorCode || 'unknown');
+
+      if (
+        errorCode === 'auth/invalid-credential' ||
+        errorCode === 'auth/wrong-password' ||
+        errorCode === 'auth/user-not-found' ||
+        errorCode === 'auth/invalid-email'
+      ) {
+        setError('Invalid email or password.');
+      } else if (errorCode === 'auth/too-many-requests') {
+        setError('Too many failed login attempts. Please try again later.');
+      } else if (errorCode === 'auth/network-request-failed') {
+        setError('Network error while signing in. Please check your connection and try again.');
       } else {
-        setError(errorObj?.message || 'Authentication failed. Please check your credentials.');
+        setError('Authentication failed. Please try again.');
       }
     } finally {
       setLoading(false);
@@ -122,10 +134,10 @@ export default function AdminLoginPage() {
           <div className="p-4 rounded-2xl bg-[#EFE8DC]/80 border border-[#B08D57]/40 text-xs text-[#1A1A1A] space-y-1">
             <div className="flex items-center gap-2 font-semibold text-[#8F6F3E]">
               <span>✦</span>
-              <span>Firebase Authentication Not Configured</span>
+              <span>Authentication Service Unavailable</span>
             </div>
             <p className="text-[11px] text-[#6B6459] leading-relaxed">
-              Firebase credentials have not been added to <code className="bg-white/80 px-1 py-0.5 rounded text-[#1A1A1A]">.env.local</code> yet. Add your <code className="bg-white/80 px-1 py-0.5 rounded text-[#1A1A1A]">NEXT_PUBLIC_FIREBASE_*</code> variables to sign in.
+              Administrator authentication is not configured for this environment. Please contact your system administrator.
             </p>
           </div>
         )}

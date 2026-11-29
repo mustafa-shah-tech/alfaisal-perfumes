@@ -7,6 +7,8 @@ import { PortfolioItem } from '@/types';
 import ImageUpload from '@/components/admin/ImageUpload';
 import ConfirmDialog from '@/components/admin/ConfirmDialog';
 import { placeholderImage } from '@/lib/utils';
+import { useToast } from '@/components/ui/Toast';
+import { logger } from '@/lib/logger';
 
 const EMPTY_PORTFOLIO: Omit<PortfolioItem, 'id'> = {
   brandName: '',
@@ -18,13 +20,13 @@ const EMPTY_PORTFOLIO: Omit<PortfolioItem, 'id'> = {
 
 export default function AdminPortfolioPage() {
   const [items, setItems] = useState<PortfolioItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState<Omit<PortfolioItem, 'id'>>(EMPTY_PORTFOLIO);
   const [saving, setSaving] = useState(false);
-  const [toast, setToast] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<PortfolioItem | null>(null);
+  const { success: showSuccess, error: showError } = useToast();
 
   const loadData = async () => {
     try {
@@ -32,15 +34,31 @@ export default function AdminPortfolioPage() {
       const data = await getPortfolio(false);
       setItems(data);
     } catch (err) {
-      console.warn('Load portfolio error:', err);
+      logger.warn('Load portfolio error:', err);
+      showError('Failed to load portfolio brands.');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadData();
-  }, []);
+    let active = true;
+    async function init() {
+      try {
+        const data = await getPortfolio(false);
+        if (active) setItems(data);
+      } catch (err) {
+        logger.warn('Load portfolio error:', err);
+        if (active) showError('Failed to load portfolio brands.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    init();
+    return () => {
+      active = false;
+    };
+  }, [showError]);
 
   const handleOpenAdd = () => {
     setEditingId(null);
@@ -65,22 +83,20 @@ export default function AdminPortfolioPage() {
     if (!formData.brandName.trim()) return;
 
     setSaving(true);
-    setToast('');
 
     try {
       if (editingId) {
         await updateDocument('portfolio', editingId, formData);
-        setToast(`Brand "${formData.brandName}" updated!`);
+        showSuccess(`Brand "${formData.brandName}" updated!`);
       } else {
         await addDocument('portfolio', formData);
-        setToast(`Brand "${formData.brandName}" added!`);
+        showSuccess(`Brand "${formData.brandName}" added!`);
       }
       setIsEditing(false);
       await loadData();
-      setTimeout(() => setToast(''), 3000);
     } catch (err) {
-      console.error('Save portfolio error:', err);
-      setToast('Failed to save brand.');
+      logger.error('Save portfolio error:', err);
+      showError('Failed to save brand.');
     } finally {
       setSaving(false);
     }
@@ -90,12 +106,12 @@ export default function AdminPortfolioPage() {
     if (!deleteTarget) return;
     try {
       await deleteDocument('portfolio', deleteTarget.id);
-      setToast(`Deleted "${deleteTarget.brandName}".`);
+      showSuccess(`Deleted "${deleteTarget.brandName}".`);
       setDeleteTarget(null);
       await loadData();
-      setTimeout(() => setToast(''), 3000);
     } catch (err) {
-      console.error('Delete error:', err);
+      logger.error('Delete error:', err);
+      showError('Failed to delete brand.');
     }
   };
 
@@ -121,12 +137,6 @@ export default function AdminPortfolioPage() {
           </button>
         )}
       </div>
-
-      {toast && (
-        <div className="p-4 rounded-xl bg-green-50 border border-green-200 text-xs font-semibold text-green-800 animate-fadeIn">
-          {toast}
-        </div>
-      )}
 
       {/* Edit Form */}
       {isEditing && (
