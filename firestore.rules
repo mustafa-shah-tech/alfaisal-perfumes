@@ -4,7 +4,7 @@ service cloud.firestore {
 
     // Helper functions
     function isAdmin() {
-      return request.auth != null;
+      return request.auth != null && request.auth.token.admin == true;
     }
 
     // Public readable site content
@@ -24,22 +24,22 @@ service cloud.firestore {
     }
 
     match /fragrances/{doc} {
-      allow read: if true;
+      allow read: if resource.data.visible == true || isAdmin();
       allow write: if isAdmin();
     }
 
     match /packagingOptions/{doc} {
-      allow read: if true;
+      allow read: if resource.data.visible == true || isAdmin();
       allow write: if isAdmin();
     }
 
     match /portfolio/{doc} {
-      allow read: if true;
+      allow read: if resource.data.visible == true || isAdmin();
       allow write: if isAdmin();
     }
 
     match /testimonials/{doc} {
-      allow read: if true;
+      allow read: if resource.data.visible == true || isAdmin();
       allow write: if isAdmin();
     }
 
@@ -59,7 +59,7 @@ service cloud.firestore {
     }
 
     match /faqs/{doc} {
-      allow read: if true;
+      allow read: if resource.data.visible == true || isAdmin();
       allow write: if isAdmin();
     }
 
@@ -73,18 +73,45 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Inquiries: Public can CREATE only (with required validation); Admin full read/write
+    // Inquiries: Public can CREATE only (strict schema & bounds); Admin full read/write
     match /inquiries/{doc} {
-      allow create: if true
+      allow create: if request.resource.data.keys().hasOnly([
+          'fullName', 'businessName', 'phone', 'email',
+          'fragrances', 'quantity', 'message',
+          'status', 'notes', 'read', 'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'fullName', 'businessName', 'phone', 'email',
+          'fragrances', 'quantity', 'message',
+          'status', 'notes', 'read', 'createdAt'
+        ])
         && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 1
+        && request.resource.data.fullName.size() <= 120
+        && request.resource.data.businessName is string
+        && request.resource.data.businessName.size() <= 150
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 5
+        && request.resource.data.phone.size() <= 40
         && request.resource.data.email is string
-        && request.resource.data.phone is string;
+        && request.resource.data.email.size() >= 3
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.fragrances is list
+        && request.resource.data.fragrances.size() <= 30
+        && request.resource.data.quantity is string
+        && request.resource.data.quantity.size() <= 100
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 3000
+        && request.resource.data.status == 'New'
+        && request.resource.data.notes == ''
+        && request.resource.data.read == false
+        && request.resource.data.createdAt == request.time;
       allow read, update, delete: if isAdmin();
     }
 
-    // Catch-all admin fallback
+    // Default deny for all other paths
     match /{document=**} {
-      allow read, write: if isAdmin();
+      allow read, write: if false;
     }
   }
 }

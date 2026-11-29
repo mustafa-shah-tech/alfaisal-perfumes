@@ -208,8 +208,12 @@ export async function getFeaturedFragrances(): Promise<Fragrance[]> {
   ]);
 }
 
-export async function getFragranceById(id: string): Promise<Fragrance | null> {
-  return getDocument<Fragrance>('fragrances', id);
+export async function getFragranceById(id: string, publicOnly = true): Promise<Fragrance | null> {
+  const fragrance = await getDocument<Fragrance>('fragrances', id);
+  if (publicOnly && fragrance && !fragrance.visible) {
+    return null;
+  }
+  return fragrance;
 }
 
 export async function getPackagingOptions(publicOnly = true): Promise<PackagingOption[]> {

@@ -8,7 +8,7 @@ import AdminHeader from '@/components/admin/AdminHeader';
 import { getInquiries } from '@/lib/firestore';
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, isAdmin, loading } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -19,14 +19,14 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
   // Guard protected admin routes
   useEffect(() => {
-    if (!loading && !user && !isLoginPage) {
+    if (!loading && (!user || !isAdmin) && !isLoginPage) {
       router.push('/admin/login');
     }
-  }, [user, loading, isLoginPage, router]);
+  }, [user, isAdmin, loading, isLoginPage, router]);
 
   // Fetch unread inquiries count
   useEffect(() => {
-    if (user && !isLoginPage) {
+    if (user && isAdmin && !isLoginPage) {
       async function loadCount() {
         try {
           const list = await getInquiries();
@@ -38,7 +38,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       }
       loadCount();
     }
-  }, [user, isLoginPage, pathname]);
+  }, [user, isAdmin, isLoginPage, pathname]);
 
   // If on login page, render children directly
   if (isLoginPage) {
@@ -60,7 +60,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   }
 
   // If not authenticated, return null while redirecting
-  if (!user) {
+  if (!user || !isAdmin) {
     return null;
   }
 

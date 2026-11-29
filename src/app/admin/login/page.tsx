@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 
 export default function AdminLoginPage() {
-  const { user, login, isDemoMode } = useAuth();
+  const { user, isAdmin, authError, login, isDemoMode } = useAuth();
   const router = useRouter();
 
   const [email, setEmail] = useState('');
@@ -15,10 +15,10 @@ export default function AdminLoginPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (user) {
+    if (user && isAdmin) {
       router.push('/admin');
     }
-  }, [user, router]);
+  }, [user, isAdmin, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,9 +78,9 @@ export default function AdminLoginPage() {
           </div>
         )}
 
-        {error && (
+        {(error || authError) && (
           <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
-            {error}
+            {error || authError}
           </div>
         )}
 

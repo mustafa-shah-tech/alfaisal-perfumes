@@ -15,16 +15,23 @@ import { auth, isFirebaseConfigured } from '@/lib/firebase';
 
 interface AuthContextType {
   user: User | null;
+  isAdmin: boolean;
   loading: boolean;
+  authError: string | null;
   isDemoMode: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   changePassword: (newPassword: string) => Promise<void>;
 }
 
+const ADMIN_DENIED_MESSAGE =
+  'Access denied. This account does not have administrator privileges.';
+
 const AuthContext = createContext<AuthContextType>({
   user: null,
+  isAdmin: false,
   loading: true,
+  authError: null,
   isDemoMode: false,
   login: async () => {},
   logout: async () => {},
@@ -33,7 +40,9 @@ const AuthContext = createContext<AuthContextType>({
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isFirebaseConfigured) {
@@ -46,9 +55,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (auth && Object.keys(auth).length > 0) {
         const unsubscribe = onAuthStateChanged(
           auth,
-          (currentUser) => {
-            setUser(currentUser);
-            setLoading(false);
+          async (currentUser) => {
+            if (!currentUser) {
+              setUser(null);
+              setIsAdmin(false);
+              setLoading(false);
+              return;
+            }
+
+            try {
+              const tokenResult = await currentUser.getIdTokenResult();
+              if (tokenResult.claims.admin === true) {
+                setUser(currentUser);
+                setIsAdmin(true);
+                setAuthError(null);
+              } else {
+                setAuthError(ADMIN_DENIED_MESSAGE);
+                await signOut(auth);
+                setUser(null);
+                setIsAdmin(false);
+              }
+            } catch (err) {
+              console.warn('Admin claim verification failed:', err);
+              setAuthError('Unable to verify administrator privileges.');
+              await signOut(auth);
+              setUser(null);
+              setIsAdmin(false);
+            } finally {
+              setLoading(false);
+            }
           },
           (err) => {
             console.warn('Auth state notice:', err);
@@ -72,8 +107,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw new Error('Firebase Authentication is not configured.');
     }
 
-    // Live Firebase login
-    await signInWithEmailAndPassword(auth, email, password);
+    setAuthError(null);
+    const credential = await signInWithEmailAndPassword(auth, email, password);
+    const tokenResult = await credential.user.getIdTokenResult(true);
+    if (tokenResult.claims.admin !== true) {
+      setAuthError(ADMIN_DENIED_MESSAGE);
+      await signOut(auth);
+      setUser(null);
+      setIsAdmin(false);
+      throw new Error(ADMIN_DENIED_MESSAGE);
+    }
+
+    setUser(credential.user);
+    setIsAdmin(true);
   };
 
   const logout = async () => {
@@ -81,6 +127,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await signOut(auth);
     }
     setUser(null);
+    setIsAdmin(false);
+    setAuthError(null);
   };
 
   const changePassword = async (newPassword: string) => {
@@ -95,7 +143,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         user,
+        isAdmin,
         loading,
+        authError,
         isDemoMode: !isFirebaseConfigured,
         login,
         logout,
