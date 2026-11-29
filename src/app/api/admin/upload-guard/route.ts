@@ -33,7 +33,7 @@ const uploadGuardSchema = z
     mimeType: z
       .string()
       .trim()
-      .regex(/^image\/(jpeg|png|webp|gif|avif)$/i, 'Only JPG, PNG, WebP, GIF, or AVIF images are allowed.'),
+      .regex(/^image\/(jpeg|png|webp|gif)$/i, 'Only JPG, PNG, WebP, or GIF images are allowed.'),
   })
   .strict();
 

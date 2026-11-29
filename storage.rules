@@ -20,15 +20,18 @@ service firebase.storage {
 
     function isValidRasterImage() {
       return request.resource != null
+        && request.resource.size > 0
         && request.resource.size < 5 * 1024 * 1024
-        && request.resource.contentType.matches('image/(jpeg|png|webp|gif|avif)');
+        && request.resource.contentType.matches('image/(jpeg|png|webp|gif)');
     }
 
     match /{folder}/{allPaths=**} {
       allow read: if isAllowedMediaFolder(folder);
-      allow create, update: if isAllowedMediaFolder(folder)
+      allow create: if isAllowedMediaFolder(folder)
         && isAdmin()
-        && isValidRasterImage();
+        && isValidRasterImage()
+        && string(allPaths).matches('.*\\.(jpg|jpeg|png|webp|gif)$');
+      allow update: if false;
       allow delete: if isAllowedMediaFolder(folder) && isAdmin();
     }
 
