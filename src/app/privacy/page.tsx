@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import PublicLayout from '@/components/layout/PublicLayout';
 import { getLegal } from '@/lib/firestore';
+import { sanitizeHtml } from '@/lib/validation';
 import { LegalPage } from '@/types';
 
 const DEFAULT_PRIVACY: LegalPage = {
@@ -51,7 +52,7 @@ export default function PrivacyPage() {
         <div className="w-16 h-0.5 bg-[var(--color-accent)] mb-8" />
         <div
           className="prose prose-stone max-w-none text-[var(--color-secondary-text)] leading-relaxed space-y-4"
-          dangerouslySetInnerHTML={{ __html: data.content }}
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(data.content) }}
         />
       </div>
     </PublicLayout>

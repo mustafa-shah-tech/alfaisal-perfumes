@@ -7,73 +7,298 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.admin == true;
     }
 
-    // Public readable site content
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isHexColor(val) {
+      return val is string && val.matches('^#[0-9A-Fa-f]{6}$');
+    }
+
+    function isValidSortOrder(val) {
+      return val is int && val >= 0 && val <= 10000;
+    }
+
+    function hasValidOptionalCreatedAt(data) {
+      return !('createdAt' in data) || data.createdAt is timestamp || data.createdAt is string;
+    }
+
+    // Site settings (singleton: general)
     match /settings/{doc} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isAdmin()
+        && doc == 'general'
+        && request.resource.data.keys().hasAll([
+          'businessName', 'logo', 'tagline', 'subHeadline', 'favicon',
+          'phone', 'whatsapp', 'whatsappMessage', 'email', 'address',
+          'socialLinks', 'footerText'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'businessName', 'logo', 'tagline', 'subHeadline', 'favicon',
+          'phone', 'whatsapp', 'whatsappMessage', 'email', 'address',
+          'socialLinks', 'footerText'
+        ])
+        && isStr(request.resource.data.businessName, 1, 120)
+        && request.resource.data.logo is map
+        && request.resource.data.logo.keys().hasAll(['type', 'text', 'imageUrl'])
+        && request.resource.data.logo.keys().hasOnly(['type', 'text', 'imageUrl'])
+        && request.resource.data.logo.type in ['text', 'image']
+        && isOptStr(request.resource.data.logo.text, 80)
+        && isOptStr(request.resource.data.logo.imageUrl, 750000)
+        && isOptStr(request.resource.data.tagline, 200)
+        && isOptStr(request.resource.data.subHeadline, 500)
+        && isOptStr(request.resource.data.favicon, 750000)
+        && isOptStr(request.resource.data.phone, 40)
+        && isOptStr(request.resource.data.whatsapp, 40)
+        && isOptStr(request.resource.data.whatsappMessage, 500)
+        && isOptStr(request.resource.data.email, 254)
+        && isOptStr(request.resource.data.address, 300)
+        && request.resource.data.socialLinks is map
+        && request.resource.data.socialLinks.keys().hasOnly([
+          'instagram', 'facebook', 'tiktok', 'twitter', 'linkedin', 'youtube'
+        ])
+        && isOptStr(request.resource.data.footerText, 300);
     }
 
+    // Theme color tokens (singleton: colors)
     match /theme/{doc} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isAdmin()
+        && doc == 'colors'
+        && request.resource.data.keys().hasAll([
+          'background', 'surface', 'primaryText', 'secondaryText',
+          'accent', 'accentDark', 'darkBg', 'borders'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'background', 'surface', 'primaryText', 'secondaryText',
+          'accent', 'accentDark', 'darkBg', 'borders'
+        ])
+        && isHexColor(request.resource.data.background)
+        && isHexColor(request.resource.data.surface)
+        && isHexColor(request.resource.data.primaryText)
+        && isHexColor(request.resource.data.secondaryText)
+        && isHexColor(request.resource.data.accent)
+        && isHexColor(request.resource.data.accentDark)
+        && isHexColor(request.resource.data.darkBg)
+        && isHexColor(request.resource.data.borders);
     }
 
+    // Home content (singleton: main)
     match /homeContent/{doc} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isAdmin()
+        && doc == 'main'
+        && request.resource.data.keys().hasAll([
+          'heroTitle', 'heroSubtitle', 'heroImage', 'heroCtaText',
+          'heroSecondaryCtaText', 'trustStrip', 'whatWeDoTitle', 'whatWeDoText',
+          'whyChooseTitle', 'whyChooseItems', 'ctaTitle', 'ctaText', 'sectionVisibility'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'heroTitle', 'heroSubtitle', 'heroImage', 'heroCtaText',
+          'heroSecondaryCtaText', 'trustStrip', 'whatWeDoTitle', 'whatWeDoText',
+          'whyChooseTitle', 'whyChooseItems', 'ctaTitle', 'ctaText', 'sectionVisibility'
+        ])
+        && isOptStr(request.resource.data.heroTitle, 200)
+        && isOptStr(request.resource.data.heroSubtitle, 500)
+        && isOptStr(request.resource.data.heroImage, 750000)
+        && isOptStr(request.resource.data.heroCtaText, 80)
+        && isOptStr(request.resource.data.heroSecondaryCtaText, 80)
+        && request.resource.data.trustStrip is list
+        && request.resource.data.trustStrip.size() <= 12
+        && isOptStr(request.resource.data.whatWeDoTitle, 200)
+        && isOptStr(request.resource.data.whatWeDoText, 2000)
+        && isOptStr(request.resource.data.whyChooseTitle, 200)
+        && request.resource.data.whyChooseItems is list
+        && request.resource.data.whyChooseItems.size() <= 12
+        && isOptStr(request.resource.data.ctaTitle, 200)
+        && isOptStr(request.resource.data.ctaText, 1000)
+        && request.resource.data.sectionVisibility is map;
     }
 
+    // Fragrances catalog
     match /fragrances/{doc} {
       allow read: if resource.data.visible == true || isAdmin();
-      allow write: if isAdmin();
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasAll([
+          'name', 'description', 'family', 'gender',
+          'notesTop', 'notesHeart', 'notesBase',
+          'imageUrl', 'featured', 'visible', 'sortOrder'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'name', 'description', 'family', 'gender',
+          'notesTop', 'notesHeart', 'notesBase',
+          'imageUrl', 'featured', 'visible', 'sortOrder', 'createdAt'
+        ])
+        && isStr(request.resource.data.name, 1, 120)
+        && isOptStr(request.resource.data.description, 2000)
+        && request.resource.data.family in [
+          'Floral', 'Woody', 'Oriental', 'Fresh', 'Citrus',
+          'Musk', 'Aquatic', 'Spicy', 'Gourmand'
+        ]
+        && request.resource.data.gender in ['Men', 'Women', 'Unisex']
+        && isOptStr(request.resource.data.notesTop, 300)
+        && isOptStr(request.resource.data.notesHeart, 300)
+        && isOptStr(request.resource.data.notesBase, 300)
+        && isOptStr(request.resource.data.imageUrl, 750000)
+        && request.resource.data.featured is bool
+        && request.resource.data.visible is bool
+        && isValidSortOrder(request.resource.data.sortOrder)
+        && hasValidOptionalCreatedAt(request.resource.data);
     }
 
+    // Packaging options
     match /packagingOptions/{doc} {
       allow read: if resource.data.visible == true || isAdmin();
-      allow write: if isAdmin();
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasAll([
+          'title', 'description', 'imageUrl', 'sortOrder', 'visible'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'title', 'description', 'imageUrl', 'sortOrder', 'visible', 'createdAt'
+        ])
+        && isStr(request.resource.data.title, 1, 150)
+        && isOptStr(request.resource.data.description, 2000)
+        && isOptStr(request.resource.data.imageUrl, 750000)
+        && isValidSortOrder(request.resource.data.sortOrder)
+        && request.resource.data.visible is bool
+        && hasValidOptionalCreatedAt(request.resource.data);
     }
 
+    // Portfolio items
     match /portfolio/{doc} {
       allow read: if resource.data.visible == true || isAdmin();
-      allow write: if isAdmin();
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasAll([
+          'brandName', 'description', 'imageUrl', 'sortOrder', 'visible'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'brandName', 'description', 'imageUrl', 'sortOrder', 'visible', 'createdAt'
+        ])
+        && isStr(request.resource.data.brandName, 1, 150)
+        && isOptStr(request.resource.data.description, 2000)
+        && isOptStr(request.resource.data.imageUrl, 750000)
+        && isValidSortOrder(request.resource.data.sortOrder)
+        && request.resource.data.visible is bool
+        && hasValidOptionalCreatedAt(request.resource.data);
     }
 
+    // Testimonials
     match /testimonials/{doc} {
       allow read: if resource.data.visible == true || isAdmin();
-      allow write: if isAdmin();
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasAll([
+          'name', 'role', 'company', 'text', 'imageUrl', 'sortOrder', 'visible'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'name', 'role', 'company', 'text', 'imageUrl', 'sortOrder', 'visible', 'createdAt'
+        ])
+        && isStr(request.resource.data.name, 1, 120)
+        && isOptStr(request.resource.data.role, 120)
+        && isOptStr(request.resource.data.company, 150)
+        && isStr(request.resource.data.text, 1, 2000)
+        && isOptStr(request.resource.data.imageUrl, 750000)
+        && isValidSortOrder(request.resource.data.sortOrder)
+        && request.resource.data.visible is bool
+        && hasValidOptionalCreatedAt(request.resource.data);
     }
 
+    // Process steps
     match /processSteps/{doc} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasAll(['title', 'description', 'icon', 'sortOrder'])
+        && request.resource.data.keys().hasOnly(['title', 'description', 'icon', 'sortOrder', 'createdAt'])
+        && isStr(request.resource.data.title, 1, 120)
+        && isOptStr(request.resource.data.description, 1000)
+        && isOptStr(request.resource.data.icon, 40)
+        && isValidSortOrder(request.resource.data.sortOrder)
+        && hasValidOptionalCreatedAt(request.resource.data);
     }
 
+    // Services content (singleton: main)
     match /services/{doc} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isAdmin()
+        && doc == 'main'
+        && request.resource.data.keys().hasAll([
+          'title', 'intro', 'included', 'sections', 'ctaText', 'ctaDescription'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'title', 'intro', 'included', 'sections', 'ctaText', 'ctaDescription'
+        ])
+        && isStr(request.resource.data.title, 1, 200)
+        && isOptStr(request.resource.data.intro, 2000)
+        && request.resource.data.included is list
+        && request.resource.data.included.size() <= 30
+        && request.resource.data.sections is list
+        && request.resource.data.sections.size() <= 20
+        && isOptStr(request.resource.data.ctaText, 200)
+        && isOptStr(request.resource.data.ctaDescription, 500);
     }
 
+    // About content (singleton: main)
     match /about/{doc} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isAdmin()
+        && doc == 'main'
+        && request.resource.data.keys().hasAll([
+          'title', 'story', 'mission', 'values', 'locationText', 'images'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'title', 'story', 'mission', 'values', 'locationText', 'images'
+        ])
+        && isStr(request.resource.data.title, 1, 200)
+        && isOptStr(request.resource.data.story, 10000)
+        && isOptStr(request.resource.data.mission, 2000)
+        && request.resource.data.values is list
+        && request.resource.data.values.size() <= 12
+        && isOptStr(request.resource.data.locationText, 2000)
+        && request.resource.data.images is list
+        && request.resource.data.images.size() <= 20;
     }
 
+    // FAQs
     match /faqs/{doc} {
       allow read: if resource.data.visible == true || isAdmin();
-      allow write: if isAdmin();
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasAll(['question', 'answer', 'sortOrder', 'visible'])
+        && request.resource.data.keys().hasOnly(['question', 'answer', 'sortOrder', 'visible', 'createdAt'])
+        && isStr(request.resource.data.question, 1, 500)
+        && isStr(request.resource.data.answer, 1, 5000)
+        && isValidSortOrder(request.resource.data.sortOrder)
+        && request.resource.data.visible is bool
+        && hasValidOptionalCreatedAt(request.resource.data);
     }
 
+    // SEO metadata (allowlisted page slugs)
     match /seo/{doc} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isAdmin()
+        && doc in ['home', 'services', 'fragrances', 'packaging', 'portfolio', 'about', 'faq', 'contact']
+        && request.resource.data.keys().hasAll(['pageSlug', 'title', 'metaDescription', 'ogImage'])
+        && request.resource.data.keys().hasOnly(['pageSlug', 'title', 'metaDescription', 'ogImage'])
+        && request.resource.data.pageSlug == doc
+        && isStr(request.resource.data.title, 1, 160)
+        && isOptStr(request.resource.data.metaDescription, 500)
+        && isOptStr(request.resource.data.ogImage, 750000);
     }
 
+    // Legal pages (privacy & terms)
     match /legal/{doc} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isAdmin()
+        && doc in ['privacy', 'terms']
+        && request.resource.data.keys().hasAll(['title', 'content'])
+        && request.resource.data.keys().hasOnly(['title', 'content'])
+        && isStr(request.resource.data.title, 1, 150)
+        && isOptStr(request.resource.data.content, 100000);
     }
 
-    // Inquiries: Public can CREATE only (strict schema & bounds); Admin full read/write
+    // Inquiries: Public can CREATE only (strict schema & bounds); Admin full read/update/delete
     match /inquiries/{doc} {
       allow create: if request.resource.data.keys().hasOnly([
           'fullName', 'businessName', 'phone', 'email',
@@ -85,28 +310,29 @@ service cloud.firestore {
           'fragrances', 'quantity', 'message',
           'status', 'notes', 'read', 'createdAt'
         ])
-        && request.resource.data.fullName is string
-        && request.resource.data.fullName.size() >= 1
-        && request.resource.data.fullName.size() <= 120
-        && request.resource.data.businessName is string
-        && request.resource.data.businessName.size() <= 150
-        && request.resource.data.phone is string
-        && request.resource.data.phone.size() >= 5
-        && request.resource.data.phone.size() <= 40
-        && request.resource.data.email is string
-        && request.resource.data.email.size() >= 3
-        && request.resource.data.email.size() <= 254
+        && isStr(request.resource.data.fullName, 1, 120)
+        && isOptStr(request.resource.data.businessName, 150)
+        && isStr(request.resource.data.phone, 5, 40)
+        && isStr(request.resource.data.email, 3, 254)
         && request.resource.data.fragrances is list
         && request.resource.data.fragrances.size() <= 30
-        && request.resource.data.quantity is string
-        && request.resource.data.quantity.size() <= 100
-        && request.resource.data.message is string
-        && request.resource.data.message.size() <= 3000
+        && isStr(request.resource.data.quantity, 1, 100)
+        && isOptStr(request.resource.data.message, 3000)
         && request.resource.data.status == 'New'
         && request.resource.data.notes == ''
         && request.resource.data.read == false
         && request.resource.data.createdAt == request.time;
-      allow read, update, delete: if isAdmin();
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'fullName', 'businessName', 'phone', 'email',
+          'fragrances', 'quantity', 'message',
+          'status', 'notes', 'read', 'createdAt'
+        ])
+        && request.resource.data.status in ['New', 'Contacted', 'Quoted', 'Won', 'Closed']
+        && isOptStr(request.resource.data.notes, 5000)
+        && request.resource.data.read is bool
+        && request.resource.data.createdAt == resource.data.createdAt;
     }
 
     // Default deny for all other paths

@@ -4,7 +4,12 @@ import { useState, useEffect } from 'react';
 import { getInquiries, updateDocument, deleteDocument } from '@/lib/firestore';
 import { Inquiry, InquiryStatus } from '@/types';
 import { INQUIRY_STATUSES } from '@/lib/constants';
-import { formatDate, inquiriesToCSV, downloadFile } from '@/lib/utils';
+import { formatDate, inquiriesToCSV, downloadFile, buildWhatsAppUrl } from '@/lib/utils';
+import {
+  inquiryUpdateSchema,
+  sanitizeEmailForMailto,
+  sanitizeTel,
+} from '@/lib/validation';
 import ConfirmDialog from '@/components/admin/ConfirmDialog';
 
 export default function AdminInquiriesPage() {
@@ -52,8 +57,11 @@ export default function AdminInquiriesPage() {
 
   const handleStatusChange = async (newStatus: InquiryStatus) => {
     if (!selectedInquiry) return;
+    const parsed = inquiryUpdateSchema.safeParse({ status: newStatus });
+    if (!parsed.success) return;
+
     try {
-      await updateDocument('inquiries', selectedInquiry.id, { status: newStatus });
+      await updateDocument('inquiries', selectedInquiry.id, parsed.data);
       setSelectedInquiry({ ...selectedInquiry, status: newStatus });
       setInquiries((prev) =>
         prev.map((inq) => (inq.id === selectedInquiry.id ? { ...inq, status: newStatus } : inq))
@@ -67,12 +75,19 @@ export default function AdminInquiriesPage() {
 
   const handleSaveNotes = async () => {
     if (!selectedInquiry) return;
+    const parsed = inquiryUpdateSchema.safeParse({ notes: notesDraft });
+    if (!parsed.success) {
+      setToast(parsed.error.issues[0]?.message || 'Notes exceed maximum length.');
+      return;
+    }
+
     try {
-      await updateDocument('inquiries', selectedInquiry.id, { notes: notesDraft.trim() });
-      setSelectedInquiry({ ...selectedInquiry, notes: notesDraft.trim() });
+      await updateDocument('inquiries', selectedInquiry.id, parsed.data);
+      const savedNotes = parsed.data.notes ?? '';
+      setSelectedInquiry({ ...selectedInquiry, notes: savedNotes });
       setInquiries((prev) =>
         prev.map((inq) =>
-          inq.id === selectedInquiry.id ? { ...inq, notes: notesDraft.trim() } : inq
+          inq.id === selectedInquiry.id ? { ...inq, notes: savedNotes } : inq
         )
       );
       setToast('Internal notes saved.');
@@ -85,8 +100,11 @@ export default function AdminInquiriesPage() {
   const handleToggleRead = async (item: Inquiry, e: React.MouseEvent) => {
     e.stopPropagation();
     const newRead = !item.read;
+    const parsed = inquiryUpdateSchema.safeParse({ read: newRead });
+    if (!parsed.success) return;
+
     try {
-      await updateDocument('inquiries', item.id, { read: newRead });
+      await updateDocument('inquiries', item.id, parsed.data);
       setInquiries((prev) =>
         prev.map((inq) => (inq.id === item.id ? { ...inq, read: newRead } : inq))
       );
@@ -320,34 +338,53 @@ export default function AdminInquiriesPage() {
               </div>
 
               {/* Contact Info Badges */}
-              <div className="space-y-2 text-xs">
-                <div className="p-3 bg-[#FAF7F2] rounded-xl flex items-center justify-between">
-                  <span className="text-[#6B6459]">Phone / WhatsApp:</span>
-                  <a
-                    href={`https://wa.me/${selectedInquiry.phone.replace(/[^0-9]/g, '')}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[#B08D57] hover:underline"
-                  >
-                    {selectedInquiry.phone} ↗
-                  </a>
-                </div>
-                <div className="p-3 bg-[#FAF7F2] rounded-xl flex items-center justify-between">
-                  <span className="text-[#6B6459]">Email Address:</span>
-                  <a
-                    href={`mailto:${selectedInquiry.email}`}
-                    className="font-semibold text-[#B08D57] hover:underline truncate max-w-[200px]"
-                  >
-                    {selectedInquiry.email} ↗
-                  </a>
-                </div>
-                <div className="p-3 bg-[#FAF7F2] rounded-xl flex items-center justify-between">
-                  <span className="text-[#6B6459]">Target Batch Size:</span>
-                  <span className="font-semibold text-[#1A1A1A]">
-                    {selectedInquiry.quantity || 'Not specified'}
-                  </span>
-                </div>
-              </div>
+              {(() => {
+                const safeTel = sanitizeTel(selectedInquiry.phone);
+                const inquiryWaUrl = safeTel ? buildWhatsAppUrl(safeTel) : '';
+                const safeEmail = sanitizeEmailForMailto(selectedInquiry.email);
+                return (
+                  <div className="space-y-2 text-xs">
+                    <div className="p-3 bg-[#FAF7F2] rounded-xl flex items-center justify-between">
+                      <span className="text-[#6B6459]">Phone / WhatsApp:</span>
+                      {inquiryWaUrl ? (
+                        <a
+                          href={inquiryWaUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-[#B08D57] hover:underline"
+                        >
+                          {selectedInquiry.phone} ↗
+                        </a>
+                      ) : (
+                        <span className="font-semibold text-[#1A1A1A]">
+                          {selectedInquiry.phone}
+                        </span>
+                      )}
+                    </div>
+                    <div className="p-3 bg-[#FAF7F2] rounded-xl flex items-center justify-between">
+                      <span className="text-[#6B6459]">Email Address:</span>
+                      {safeEmail ? (
+                        <a
+                          href={`mailto:${safeEmail}`}
+                          className="font-semibold text-[#B08D57] hover:underline truncate max-w-[200px]"
+                        >
+                          {safeEmail} ↗
+                        </a>
+                      ) : (
+                        <span className="font-semibold text-[#1A1A1A] truncate max-w-[200px]">
+                          {selectedInquiry.email}
+                        </span>
+                      )}
+                    </div>
+                    <div className="p-3 bg-[#FAF7F2] rounded-xl flex items-center justify-between">
+                      <span className="text-[#6B6459]">Target Batch Size:</span>
+                      <span className="font-semibold text-[#1A1A1A]">
+                        {selectedInquiry.quantity || 'Not specified'}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Selected Fragrances */}
               {selectedInquiry.fragrances && selectedInquiry.fragrances.length > 0 && (

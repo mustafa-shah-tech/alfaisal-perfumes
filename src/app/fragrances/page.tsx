@@ -9,6 +9,7 @@ import { getFragrances } from '@/lib/firestore';
 import { useSettings } from '@/hooks/useSettings';
 import { FRAGRANCE_FAMILIES, FRAGRANCE_GENDERS } from '@/lib/constants';
 import { placeholderImage } from '@/lib/utils';
+import { fragranceFilterSchema } from '@/lib/validation';
 
 // Default 12 original luxury placeholder fragrances
 const SEED_FRAGRANCES: Fragrance[] = [
@@ -218,18 +219,27 @@ export default function FragrancesPage() {
 
   // Filtered fragrances
   const filteredFragrances = useMemo(() => {
+    const parsedFilter = fragranceFilterSchema.safeParse({
+      gender: selectedGender,
+      family: selectedFamily,
+      searchQuery,
+    });
+    const safeGender = parsedFilter.success ? parsedFilter.data.gender : 'All';
+    const safeFamily = parsedFilter.success ? parsedFilter.data.family : 'All';
+    const safeSearch = parsedFilter.success ? parsedFilter.data.searchQuery : '';
+
     return fragrances.filter((frag) => {
       // Gender filter
-      if (selectedGender !== 'All' && frag.gender !== selectedGender) {
+      if (safeGender !== 'All' && frag.gender !== safeGender) {
         return false;
       }
       // Family filter
-      if (selectedFamily !== 'All' && frag.family !== selectedFamily) {
+      if (safeFamily !== 'All' && frag.family !== safeFamily) {
         return false;
       }
       // Search query
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase();
+      if (safeSearch) {
+        const query = safeSearch.toLowerCase();
         const matchesName = frag.name.toLowerCase().includes(query);
         const matchesDesc = frag.description.toLowerCase().includes(query);
         const matchesNotes =
@@ -305,6 +315,7 @@ export default function FragrancesPage() {
               <div className="relative w-full sm:w-64">
                 <input
                   type="text"
+                  maxLength={100}
                   placeholder="Search notes, names..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}

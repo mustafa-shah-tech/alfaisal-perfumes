@@ -18,6 +18,7 @@ import {
   DocumentData,
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './firebase';
+import { inquiryCreateSchema, seoSlugSchema } from './validation';
 import type {
   SiteSettings,
   ThemeColors,
@@ -95,15 +96,18 @@ export async function setDocument(
   docId: string,
   data: DocumentData
 ): Promise<void> {
+  const { id: _id, ...cleanData } = data as DocumentData & { id?: unknown };
+  void _id;
+
   if (!isFirebaseConfigured) {
     if (typeof window !== 'undefined') {
-      localStorage.setItem(`alfaisal_demo_${collectionName}_${docId}`, JSON.stringify(data));
+      localStorage.setItem(`alfaisal_demo_${collectionName}_${docId}`, JSON.stringify(cleanData));
     }
     return;
   }
 
   if (!db || !db.app) throw new Error('Database is not initialized.');
-  await setDoc(doc(db, collectionName, docId), data, { merge: true });
+  await setDoc(doc(db, collectionName, docId), cleanData, { merge: true });
 }
 
 export async function addDocument(
@@ -269,7 +273,12 @@ export async function getInquiries(): Promise<Inquiry[]> {
 }
 
 export async function getPageSEO(slug: string): Promise<PageSEO | null> {
-  return getDocument<PageSEO>('seo', slug);
+  const parsed = seoSlugSchema.safeParse(slug);
+  if (!parsed.success) {
+    console.warn(`Invalid SEO slug requested: ${slug}`);
+    return null;
+  }
+  return getDocument<PageSEO>('seo', parsed.data);
 }
 
 export async function getLegal(page: 'privacy' | 'terms'): Promise<LegalPage | null> {
@@ -281,8 +290,9 @@ export async function getLegal(page: 'privacy' | 'terms'): Promise<LegalPage | n
 export async function submitInquiry(
   data: Omit<Inquiry, 'id' | 'status' | 'notes' | 'read' | 'createdAt'>
 ): Promise<string> {
+  const validated = inquiryCreateSchema.parse(data);
   return addDocument('inquiries', {
-    ...data,
+    ...validated,
     status: 'New',
     notes: '',
     read: false,

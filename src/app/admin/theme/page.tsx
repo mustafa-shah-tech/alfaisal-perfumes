@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { getTheme, setDocument } from '@/lib/firestore';
+import { themeColorsSchema } from '@/lib/validation';
 import { ThemeColors, DEFAULT_THEME } from '@/types';
 import { useTheme } from '@/contexts/ThemeContext';
 
@@ -47,7 +48,23 @@ export default function AdminThemePage() {
     setToast('');
 
     try {
-      await setDocument('theme', 'colors', colors);
+      const parsed = themeColorsSchema.safeParse({
+        background: colors.background,
+        surface: colors.surface,
+        primaryText: colors.primaryText,
+        secondaryText: colors.secondaryText,
+        accent: colors.accent,
+        accentDark: colors.accentDark,
+        darkBg: colors.darkBg,
+        borders: colors.borders,
+      });
+      if (!parsed.success) {
+        setToast(parsed.error.issues[0]?.message || 'Invalid theme hex colors.');
+        return;
+      }
+
+      await setDocument('theme', 'colors', parsed.data);
+      setColors(parsed.data);
       setToast('Theme colors saved to database!');
       setTimeout(() => setToast(''), 4000);
     } catch (err) {

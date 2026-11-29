@@ -4,6 +4,13 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { SiteSettings } from '@/types';
 import { NAV_LINKS } from '@/lib/constants';
+import { buildWhatsAppUrl } from '@/lib/utils';
+import {
+  safeHttpUrl,
+  safeImageUrl,
+  sanitizeEmailForMailto,
+  sanitizeTel,
+} from '@/lib/validation';
 
 interface FooterProps {
   settings: SiteSettings;
@@ -12,6 +19,14 @@ interface FooterProps {
 export default function Footer({ settings }: FooterProps) {
   const currentYear = new Date().getFullYear();
   const logoConfig = settings.logo || { type: 'text', text: 'ALFAISAL' };
+  const safeLogoImageUrl = logoConfig.type === 'image' ? safeImageUrl(logoConfig.imageUrl) : null;
+  const safeEmail = sanitizeEmailForMailto(settings.email);
+  const safePhone = sanitizeTel(settings.phone);
+  const whatsappDigits = (settings.whatsapp || '').replace(/[^0-9]/g, '');
+  const whatsappUrl = buildWhatsAppUrl(settings.whatsapp || '');
+  const instagramUrl = safeHttpUrl(settings.socialLinks?.instagram);
+  const facebookUrl = safeHttpUrl(settings.socialLinks?.facebook);
+  const tiktokUrl = safeHttpUrl(settings.socialLinks?.tiktok);
 
   return (
     <footer className="bg-[var(--color-dark-bg)] text-[#D1C9BE] border-t border-[#2A2520] pt-12 sm:pt-16 pb-10 sm:pb-12 mt-auto">
@@ -20,10 +35,10 @@ export default function Footer({ settings }: FooterProps) {
           {/* Brand Info */}
           <div className="space-y-4">
             <Link href="/" className="inline-flex items-center gap-3 group">
-              {logoConfig.type === 'image' && logoConfig.imageUrl ? (
+              {safeLogoImageUrl ? (
                 <div className="relative h-10 w-40">
                   <Image
-                    src={logoConfig.imageUrl}
+                    src={safeLogoImageUrl}
                     alt={settings.businessName || 'Alfaisal Perfumes'}
                     fill
                     className="object-contain"
@@ -128,9 +143,13 @@ export default function Footer({ settings }: FooterProps) {
                   <svg className="w-4 h-4 text-[var(--color-accent)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                   </svg>
-                  <a href={`mailto:${settings.email}`} className="hover:text-white transition-colors">
-                    {settings.email}
-                  </a>
+                  {safeEmail ? (
+                    <a href={`mailto:${safeEmail}`} className="hover:text-white transition-colors">
+                      {safeEmail}
+                    </a>
+                  ) : (
+                    <span>{settings.email}</span>
+                  )}
                 </div>
               )}
               {settings.phone && (
@@ -138,32 +157,36 @@ export default function Footer({ settings }: FooterProps) {
                   <svg className="w-4 h-4 text-[var(--color-accent)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                   </svg>
-                  <a href={`tel:${settings.phone}`} className="hover:text-white transition-colors">
-                    {settings.phone}
-                  </a>
+                  {safePhone ? (
+                    <a href={`tel:${safePhone}`} className="hover:text-white transition-colors">
+                      {settings.phone}
+                    </a>
+                  ) : (
+                    <span>{settings.phone}</span>
+                  )}
                 </div>
               )}
-              {settings.whatsapp && (
+              {whatsappUrl && whatsappDigits && (
                 <div className="flex items-center gap-2">
                   <span className="text-[var(--color-accent)] font-semibold text-xs">WA:</span>
                   <a
-                    href={`https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}`}
+                    href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:text-white transition-colors"
                   >
-                    +{settings.whatsapp.replace(/[^0-9]/g, '')}
+                    +{whatsappDigits}
                   </a>
                 </div>
               )}
             </div>
 
             {/* Social links */}
-            {settings.socialLinks && Object.keys(settings.socialLinks).length > 0 && (
+            {(instagramUrl || facebookUrl || tiktokUrl) && (
               <div className="pt-4 flex items-center space-x-3">
-                {settings.socialLinks.instagram && (
+                {instagramUrl && (
                   <a
-                    href={settings.socialLinks.instagram}
+                    href={instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="h-8 w-8 rounded-lg bg-[#201C19] border border-[#2D2723] flex items-center justify-center text-[#A0988D] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/40 transition-colors"
@@ -174,9 +197,9 @@ export default function Footer({ settings }: FooterProps) {
                     </svg>
                   </a>
                 )}
-                {settings.socialLinks.facebook && (
+                {facebookUrl && (
                   <a
-                    href={settings.socialLinks.facebook}
+                    href={facebookUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="h-8 w-8 rounded-lg bg-[#201C19] border border-[#2D2723] flex items-center justify-center text-[#A0988D] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/40 transition-colors"
@@ -187,9 +210,9 @@ export default function Footer({ settings }: FooterProps) {
                     </svg>
                   </a>
                 )}
-                {settings.socialLinks.tiktok && (
+                {tiktokUrl && (
                   <a
-                    href={settings.socialLinks.tiktok}
+                    href={tiktokUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="h-8 w-8 rounded-lg bg-[#201C19] border border-[#2D2723] flex items-center justify-center text-[#A0988D] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/40 transition-colors"

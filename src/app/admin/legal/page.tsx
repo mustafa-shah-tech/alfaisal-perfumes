@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { getLegal, setDocument } from '@/lib/firestore';
+import { legalPageSchema, sanitizeHtml } from '@/lib/validation';
 import { LegalPage } from '@/types';
 
 export default function AdminLegalPage() {
@@ -42,11 +43,23 @@ export default function AdminLegalPage() {
     setToast('');
 
     try {
+      const targetDoc = activeTab === 'privacy' ? privacy : terms;
+      const parsed = legalPageSchema.safeParse({
+        title: targetDoc.title,
+        content: sanitizeHtml(targetDoc.content),
+      });
+      if (!parsed.success) {
+        setToast(parsed.error.issues[0]?.message || 'Invalid legal page content.');
+        return;
+      }
+
       if (activeTab === 'privacy') {
-        await setDocument('legal', 'privacy', privacy);
+        setPrivacy(parsed.data);
+        await setDocument('legal', 'privacy', parsed.data);
         setToast('Privacy Policy updated successfully!');
       } else {
-        await setDocument('legal', 'terms', terms);
+        setTerms(parsed.data);
+        await setDocument('legal', 'terms', parsed.data);
         setToast('Terms of Service updated successfully!');
       }
       setTimeout(() => setToast(''), 3000);

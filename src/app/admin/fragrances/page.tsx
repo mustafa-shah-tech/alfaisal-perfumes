@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { getFragrances, addDocument, updateDocument, deleteDocument } from '@/lib/firestore';
+import { fragranceSchema } from '@/lib/validation';
 import { Fragrance, FragranceGender, FragranceFamily } from '@/types';
 import { FRAGRANCE_FAMILIES, FRAGRANCE_GENDERS } from '@/lib/constants';
 import ImageUpload from '@/components/admin/ImageUpload';
@@ -86,12 +87,18 @@ export default function AdminFragrancesPage() {
     setToast('');
 
     try {
+      const parsed = fragranceSchema.safeParse(formData);
+      if (!parsed.success) {
+        setToast(parsed.error.issues[0]?.message || 'Invalid fragrance details.');
+        return;
+      }
+
       if (editingId) {
-        await updateDocument('fragrances', editingId, formData);
-        setToast(`Fragrance "${formData.name}" updated successfully!`);
+        await updateDocument('fragrances', editingId, parsed.data);
+        setToast(`Fragrance "${parsed.data.name}" updated successfully!`);
       } else {
-        await addDocument('fragrances', formData);
-        setToast(`Fragrance "${formData.name}" added to library!`);
+        await addDocument('fragrances', parsed.data);
+        setToast(`Fragrance "${parsed.data.name}" added to library!`);
       }
       setIsEditing(false);
       await loadData();

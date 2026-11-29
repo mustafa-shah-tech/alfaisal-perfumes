@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { getFAQs, addDocument, updateDocument, deleteDocument } from '@/lib/firestore';
+import { faqSchema } from '@/lib/validation';
 import { FAQ } from '@/types';
 import ConfirmDialog from '@/components/admin/ConfirmDialog';
 
@@ -63,11 +64,17 @@ export default function AdminFAQPage() {
     setToast('');
 
     try {
+      const parsed = faqSchema.safeParse(formData);
+      if (!parsed.success) {
+        setToast(parsed.error.issues[0]?.message || 'Invalid FAQ entry.');
+        return;
+      }
+
       if (editingId) {
-        await updateDocument('faqs', editingId, formData);
+        await updateDocument('faqs', editingId, parsed.data);
         setToast('FAQ question updated!');
       } else {
-        await addDocument('faqs', formData);
+        await addDocument('faqs', parsed.data);
         setToast('New FAQ question added!');
       }
       setIsEditing(false);

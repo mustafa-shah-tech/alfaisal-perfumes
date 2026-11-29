@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { getDocument, setDocument } from '@/lib/firestore';
+import { pageSEOSchema } from '@/lib/validation';
 import { PageSEO } from '@/types';
 import ImageUpload from '@/components/admin/ImageUpload';
 
@@ -54,7 +55,19 @@ export default function AdminSEOPage() {
     setToast('');
 
     try {
-      await setDocument('seo', selectedSlug, seo);
+      const parsed = pageSEOSchema.safeParse({
+        pageSlug: selectedSlug,
+        title: seo.title,
+        metaDescription: seo.metaDescription,
+        ogImage: seo.ogImage || '',
+      });
+      if (!parsed.success) {
+        setToast(parsed.error.issues[0]?.message || 'Invalid SEO metadata.');
+        return;
+      }
+
+      await setDocument('seo', selectedSlug, parsed.data);
+      setSeo(parsed.data);
       setToast(`SEO metadata for ${selectedSlug} saved!`);
       setTimeout(() => setToast(''), 3000);
     } catch (err) {

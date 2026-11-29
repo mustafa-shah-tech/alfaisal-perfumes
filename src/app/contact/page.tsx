@@ -8,12 +8,24 @@ import { getFragrances, submitInquiry } from '@/lib/firestore';
 import { Fragrance } from '@/types';
 import { QUANTITY_RANGES } from '@/lib/constants';
 import { buildWhatsAppUrl } from '@/lib/utils';
+import {
+  contactQuerySchema,
+  inquiryCreateSchema,
+  sanitizeEmailForMailto,
+  sanitizeTel,
+} from '@/lib/validation';
 
 function ContactFormContent() {
   const { settings } = useSettings();
   const searchParams = useSearchParams();
-  const preselectedFragrance = searchParams.get('fragrance');
-  const brandReference = searchParams.get('brandReference');
+  const rawFragrance = searchParams.get('fragrance') ?? undefined;
+  const rawBrandReference = searchParams.get('brandReference') ?? undefined;
+  const parsedQuery = contactQuerySchema.safeParse({
+    fragrance: rawFragrance,
+    brandReference: rawBrandReference,
+  });
+  const preselectedFragrance = parsedQuery.success ? parsedQuery.data.fragrance : undefined;
+  const brandReference = parsedQuery.success ? parsedQuery.data.brandReference : undefined;
 
   const [fragranceList, setFragranceList] = useState<Fragrance[]>([]);
   const [fullName, setFullName] = useState('');
@@ -58,13 +70,22 @@ function ContactFormContent() {
 
   // Pre-fill fragrance or brand reference if provided in URL
   useEffect(() => {
-    if (preselectedFragrance && !selectedFragrances.includes(preselectedFragrance)) {
-      setSelectedFragrances([preselectedFragrance]);
+    if (preselectedFragrance) {
+      const isAllowedFragrance =
+        fragranceList.length === 0 ||
+        fragranceList.some((frag) => frag.name === preselectedFragrance);
+      if (isAllowedFragrance) {
+        setSelectedFragrances((prev) =>
+          prev.includes(preselectedFragrance) ? prev : [preselectedFragrance]
+        );
+      }
     }
-    if (brandReference && !message) {
-      setMessage(`I am interested in creating a brand concept similar to "${brandReference}".`);
+    if (brandReference) {
+      setMessage((prev) =>
+        prev || `I am interested in creating a brand concept similar to "${brandReference}".`
+      );
     }
-  }, [preselectedFragrance, brandReference]);
+  }, [preselectedFragrance, brandReference, fragranceList]);
 
   const handleFragranceToggle = (fragName: string) => {
     setSelectedFragrances((prev) =>
@@ -91,22 +112,27 @@ function ContactFormContent() {
     }
 
     // Validation
-    if (!fullName.trim() || !email.trim() || !phone.trim()) {
-      setErrorMessage('Please fill in your name, email, and phone / WhatsApp number.');
+    const parsedPayload = inquiryCreateSchema.safeParse({
+      fullName: fullName.trim(),
+      businessName: businessName.trim() || 'Undisclosed Brand',
+      phone: phone.trim(),
+      email: email.trim(),
+      fragrances: selectedFragrances,
+      quantity,
+      message: message.trim(),
+    });
+
+    if (!parsedPayload.success) {
+      setErrorMessage(
+        parsedPayload.error.issues[0]?.message ||
+          'Please check your inquiry details and try again.'
+      );
       return;
     }
 
     setSubmitting(true);
     try {
-      await submitInquiry({
-        fullName: fullName.trim(),
-        businessName: businessName.trim() || 'Undisclosed Brand',
-        phone: phone.trim(),
-        email: email.trim(),
-        fragrances: selectedFragrances,
-        quantity,
-        message: message.trim(),
-      });
+      await submitInquiry(parsedPayload.data);
 
       sessionStorage.setItem('last_inquiry_submit', Date.now().toString());
       setSubmitted(true);
@@ -119,6 +145,9 @@ function ContactFormContent() {
     }
   };
 
+  const safeEmail = sanitizeEmailForMailto(settings.email);
+  const safePhone = sanitizeTel(settings.phone);
+  const whatsappDigits = (settings.whatsapp || '').replace(/[^0-9]/g, '');
   const whatsappDirectUrl = settings.whatsapp
     ? buildWhatsAppUrl(
         settings.whatsapp,
@@ -392,7 +421,7 @@ function ContactFormContent() {
               )}
 
               {/* WhatsApp */}
-              {settings.whatsapp && (
+              {whatsappDirectUrl && whatsappDigits && (
                 <div className="flex items-start gap-3.5">
                   <div className="w-9 h-9 rounded-full bg-[#25D366] text-white flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
                     <svg className="w-5 h-5 fill-white" viewBox="0 0 24 24">
@@ -404,12 +433,12 @@ function ContactFormContent() {
                       WhatsApp Quick Chat
                     </span>
                     <a
-                      href={whatsappDirectUrl || `https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}`}
+                      href={whatsappDirectUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-sm font-medium text-[var(--color-accent-dark)] hover:underline"
                     >
-                      +{settings.whatsapp.replace(/[^0-9]/g, '')}
+                      +{whatsappDigits}
                     </a>
                   </div>
                 </div>
@@ -427,12 +456,18 @@ function ContactFormContent() {
                     <span className="block text-xs font-semibold text-[var(--color-primary-text)] uppercase tracking-wider">
                       Official Inquiries
                     </span>
-                    <a
-                      href={`mailto:${settings.email}`}
-                      className="text-sm font-medium text-[var(--color-accent-dark)] hover:underline"
-                    >
-                      {settings.email}
-                    </a>
+                    {safeEmail ? (
+                      <a
+                        href={`mailto:${safeEmail}`}
+                        className="text-sm font-medium text-[var(--color-accent-dark)] hover:underline"
+                      >
+                        {safeEmail}
+                      </a>
+                    ) : (
+                      <span className="text-sm font-medium text-[var(--color-secondary-text)]">
+                        {settings.email}
+                      </span>
+                    )}
                   </div>
                 </div>
               )}
@@ -449,12 +484,18 @@ function ContactFormContent() {
                     <span className="block text-xs font-semibold text-[var(--color-primary-text)] uppercase tracking-wider">
                       Direct Telephone
                     </span>
-                    <a
-                      href={`tel:${settings.phone}`}
-                      className="text-sm font-medium text-[var(--color-accent-dark)] hover:underline"
-                    >
-                      {settings.phone}
-                    </a>
+                    {safePhone ? (
+                      <a
+                        href={`tel:${safePhone}`}
+                        className="text-sm font-medium text-[var(--color-accent-dark)] hover:underline"
+                      >
+                        {settings.phone}
+                      </a>
+                    ) : (
+                      <span className="text-sm font-medium text-[var(--color-secondary-text)]">
+                        {settings.phone}
+                      </span>
+                    )}
                   </div>
                 </div>
               )}

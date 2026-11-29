@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { getSettings, setDocument } from '@/lib/firestore';
+import { siteSettingsSchema } from '@/lib/validation';
 import { SiteSettings } from '@/types';
 import ImageUpload from '@/components/admin/ImageUpload';
 import { DEFAULT_SETTINGS } from '@/hooks/useSettings';
@@ -39,7 +40,39 @@ export default function AdminSettingsPage() {
     setToast('');
 
     try {
-      await setDocument('settings', 'general', settings);
+      const parsed = siteSettingsSchema.safeParse({
+        businessName: settings.businessName,
+        logo: {
+          type: settings.logo?.type || 'text',
+          text: settings.logo?.text || '',
+          imageUrl: settings.logo?.imageUrl || '',
+        },
+        tagline: settings.tagline,
+        subHeadline: settings.subHeadline,
+        favicon: settings.favicon || '',
+        phone: settings.phone || '',
+        whatsapp: settings.whatsapp || '',
+        whatsappMessage: settings.whatsappMessage || '',
+        email: settings.email || '',
+        address: settings.address || '',
+        socialLinks: {
+          instagram: settings.socialLinks?.instagram || '',
+          facebook: settings.socialLinks?.facebook || '',
+          tiktok: settings.socialLinks?.tiktok || '',
+          ...(settings.socialLinks?.twitter ? { twitter: settings.socialLinks.twitter } : {}),
+          ...(settings.socialLinks?.linkedin ? { linkedin: settings.socialLinks.linkedin } : {}),
+          ...(settings.socialLinks?.youtube ? { youtube: settings.socialLinks.youtube } : {}),
+        },
+        footerText: settings.footerText || '',
+      });
+
+      if (!parsed.success) {
+        setToast(parsed.error.issues[0]?.message || 'Invalid site settings.');
+        return;
+      }
+
+      await setDocument('settings', 'general', parsed.data);
+      setSettings(parsed.data);
       setToast('Site settings saved successfully!');
       setTimeout(() => setToast(''), 4000);
     } catch (err) {
