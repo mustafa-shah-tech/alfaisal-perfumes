@@ -20,7 +20,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   email: '',
   address: 'Malakand, Khyber Pakhtunkhwa (KPK), Pakistan',
   socialLinks: {},
-  footerText: '© Alfaisal Perfumes. All rights reserved.',
+  footerText: `© ${new Date().getFullYear()} Alfaisal Perfumes. All rights reserved.`,
 };
 
 export function useSettings() {

@@ -62,17 +62,27 @@ const inter = localFont({
   display: "swap",
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://alfaisalperfumes.com";
+
 export const metadata: Metadata = {
-  title: "Alfaisal Perfumes — Custom Private Label Perfumes",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Alfaisal Perfumes — Custom Private Label Perfumes",
+    template: "%s | Alfaisal Perfumes",
+  },
   description:
-    "Alfaisal Perfumes specializes in custom private label perfume manufacturing. From concept to shelf — premium fragrances crafted for your brand.",
+    "Alfaisal Perfumes specializes in custom private label perfume manufacturing in Pakistan. From fragrance formulation to custom bottles and boxes — crafted for your brand.",
   keywords: [
     "private label perfumes",
-    "custom perfumes",
+    "custom perfumes Pakistan",
     "perfume manufacturing",
     "white label fragrances",
+    "custom branded EDP EDT",
     "Alfaisal Perfumes",
   ],
+  alternates: {
+    canonical: "/",
+  },
   icons: {
     icon: [
       { url: "/images/alfaisal-perfume-logo.ico", type: "image/x-icon" },
@@ -85,8 +95,54 @@ export const metadata: Metadata = {
     title: "Alfaisal Perfumes — Custom Private Label Perfumes",
     description:
       "Premium custom private label perfume manufacturing. Your brand, our craft.",
+    url: "/",
+    siteName: "Alfaisal Perfumes",
+    locale: "en_PK",
     type: "website",
+    images: [
+      {
+        url: "/images/alfaisal-perfume-bg.jpeg",
+        width: 1200,
+        height: 630,
+        alt: "Alfaisal Perfumes — Bespoke Private Label Perfume Manufacturing",
+      },
+    ],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Alfaisal Perfumes — Custom Private Label Perfumes",
+    description:
+      "Premium custom private label perfume manufacturing. Your brand, our craft.",
+    images: ["/images/alfaisal-perfume-bg.jpeg"],
+  },
+};
+
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Alfaisal Perfumes",
+      url: SITE_URL,
+      logo: `${SITE_URL}/images/alfaisal-perfume-logo.jpeg`,
+      description:
+        "Custom private-label spray perfume (EDP / EDT) manufacturing, bottle selection, custom labeling, and luxury presentation box production.",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Malakand",
+        addressRegion: "Khyber Pakhtunkhwa",
+        addressCountry: "PK",
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: "Alfaisal Perfumes",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -100,6 +156,10 @@ export default function RootLayout({
       className={`${cormorant.variable} ${inter.variable} h-full`}
     >
       <body className="min-h-full flex flex-col antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
         <Providers>{children}</Providers>
       </body>
     </html>
