@@ -82,6 +82,20 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // Private media catalog; removing metadata never deletes hosted assets.
+    match /mediaAssets/{asset} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasAll(['url', 'name', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['url', 'name', 'createdAt'])
+        && request.resource.data.url is string
+        && request.resource.data.url.size() <= 2048
+        && request.resource.data.url.matches('https://(res[.]cloudinary[.]com|firebasestorage[.]googleapis[.]com)/.+')
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 200
+        && request.resource.data.createdAt == request.time;
+    }
+
     // Deny access to unlisted collections, even for administrators.
     match /{document=**} {
       allow read, write: if false;

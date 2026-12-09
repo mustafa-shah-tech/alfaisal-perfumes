@@ -1,6 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { collection, doc, getDocsFromServer, orderBy, query, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { isAllowedImageUrl } from '@/lib/media-url';
 import Image from 'next/image';
 import ImageUpload from '@/components/admin/ImageUpload';
 
@@ -8,43 +11,65 @@ interface MediaItem {
   id: string;
   url: string;
   name: string;
-  uploadedAt: string;
 }
 
 export default function AdminMediaPage() {
-  const [items, setItems] = useState<MediaItem[]>([
-    {
-      id: 'm-1',
-      url: '/images/placeholders/bottle.svg',
-      name: 'bottle_silhouette.svg',
-      uploadedAt: 'System Asset',
-    },
-  ]);
+  const [items, setItems] = useState<MediaItem[]>([]);
   const [toast, setToast] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [pendingUrl, setPendingUrl] = useState('');
+  const lock = useRef(false);
 
-  const handleAddMedia = (newUrl: string) => {
-    if (!newUrl) return;
-    const newItem: MediaItem = {
-      id: Date.now().toString(),
-      url: newUrl,
-      name: `upload_${Date.now()}.jpg`,
-      uploadedAt: 'Just now',
-    };
-    setItems((prev) => [newItem, ...prev]);
-    setToast('Image registered in media library!');
-    setTimeout(() => setToast(''), 3000);
+  useEffect(() => {
+    let active = true;
+    getDocsFromServer(query(collection(db, 'mediaAssets'), orderBy('createdAt', 'desc')))
+      .then(snapshot => {
+        if (!active) return;
+        setItems(snapshot.docs.flatMap(d => {
+          const value = d.data();
+          return typeof value.url === 'string' && isAllowedImageUrl(value.url) && typeof value.name === 'string'
+            ? [{ id: d.id, url: value.url, name: value.name }] : [];
+        }));
+      })
+      .catch(() => { if (active) setError('Unable to load saved media. Refresh to retry.'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  const handleAddMedia = async (newUrl: string) => {
+    if (!newUrl || !isAllowedImageUrl(newUrl) || lock.current) return;
+    lock.current = true;
+    setPendingUrl(newUrl);
+    setBusy(true); setError(''); setToast('');
+    try {
+      const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(newUrl));
+      const id = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
+      const name = decodeURIComponent(new URL(newUrl).pathname.split('/').pop() || 'Image').slice(0, 200);
+      await setDoc(doc(db, 'mediaAssets', id), { url: newUrl, name, createdAt: serverTimestamp() });
+      setItems(prev => [{ id, url: newUrl, name }, ...prev.filter(i => i.id !== id)]);
+      setPendingUrl('');
+      setToast('Image saved in media library.');
+    } catch {
+      setError('Image could not be registered. The uploaded URL is retained below; retry saving it.');
+    } finally { lock.current = false; setBusy(false); }
   };
 
-  const handleCopy = (url: string) => {
-    navigator.clipboard.writeText(url);
-    setToast('URL copied to clipboard!');
-    setTimeout(() => setToast(''), 2500);
+  const handleCopy = async (url: string) => {
+    try { await navigator.clipboard.writeText(url); setToast('URL copied to clipboard.'); }
+    catch { setError('Unable to copy the link.'); }
   };
 
-  const handleDelete = (id: string) => {
-    setItems((prev) => prev.filter((i) => i.id !== id));
-    setToast('Item removed from media list.');
-    setTimeout(() => setToast(''), 2500);
+  const handleDelete = async (id: string) => {
+    if (lock.current || !window.confirm('Remove this library entry? The original hosted image will not be deleted.')) return;
+    lock.current = true; setBusy(true); setError(''); setToast('');
+    try {
+      await deleteDoc(doc(db, 'mediaAssets', id));
+      setItems(prev => prev.filter(i => i.id !== id));
+      setToast('Library entry removed. Hosted image retained.');
+    } catch { setError('Unable to remove library entry.'); }
+    finally { lock.current = false; setBusy(false); }
   };
 
   return (
@@ -59,6 +84,7 @@ export default function AdminMediaPage() {
         </p>
       </div>
 
+      {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>}
       {toast && (
         <div className="p-4 rounded-xl bg-green-50 border border-green-200 text-xs font-semibold text-green-800 animate-fadeIn">
           {toast}
@@ -70,12 +96,12 @@ export default function AdminMediaPage() {
         <h3 className="font-serif text-lg font-bold text-[#1A1A1A]">
           Upload New Image
         </h3>
-        <ImageUpload
-          label="Select or Drag Image to Upload"
+        {pendingUrl ? <div className="space-y-2"><p className="break-all text-xs select-all">{pendingUrl}</p><button type="button" disabled={busy} onClick={() => void handleAddMedia(pendingUrl)} className="underline text-sm">Retry saving image</button></div> : <ImageUpload
+          label="Select Image to Upload"
           value=""
           onChange={handleAddMedia}
           folder="media_library"
-        />
+        />}
       </div>
 
       {/* Media Grid */}
@@ -84,6 +110,8 @@ export default function AdminMediaPage() {
           Saved Assets ({items.length})
         </h3>
 
+        {loading && <p role="status">Loading media...</p>}
+        {!loading && items.length === 0 && !error && <p className="text-sm">No saved assets yet.</p>}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
           {items.map((item) => (
             <div
@@ -111,10 +139,11 @@ export default function AdminMediaPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDelete(item.id)}
+                    disabled={busy}
+                    onClick={() => void handleDelete(item.id)}
                     className="text-[11px] font-semibold text-red-600 hover:underline"
                   >
-                    Delete
+                    Remove entry
                   </button>
                 </div>
               </div>
