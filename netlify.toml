@@ -1,0 +1,3 @@
+# Temporary client design preview. Remove or set false for production launch.
+[build.environment]
+  NEXT_PUBLIC_DESIGN_PREVIEW = "true"
