@@ -63,6 +63,8 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://alfaisalperfumes.store'),
+  robots: { index: false, follow: false }, // Remove only after launch readiness is verified.
   title: "Alfaisal Perfumes — Custom Private Label Perfumes",
   description:
     "Alfaisal Perfumes specializes in custom private label perfume manufacturing. From concept to shelf — premium fragrances crafted for your brand.",

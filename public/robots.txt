@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://alfaisalperfumes.com/sitemap.xml
+Sitemap: https://alfaisalperfumes.store/sitemap.xml

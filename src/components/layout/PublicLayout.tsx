@@ -139,8 +139,9 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
           mobileMenuOpen={mobileMenuOpen}
           onMenuToggle={() => setMobileMenuOpen((prev) => !prev)}
         />
-        <main className={`flex-1 ${isHome ? 'pt-0' : 'pt-20 sm:pt-24 md:pt-28'}`}>
-          {isDesignPreview && <p role="status" className="bg-amber-100 text-amber-950 text-center text-sm p-2">Design preview — sample content only. Orders and inquiries are not active.</p>}{children}
+        <main className={`flex-1 ${isHome && !isDesignPreview ? 'pt-0' : 'pt-20 sm:pt-24 md:pt-28'}`}>
+          {isDesignPreview && <p role="status" className="bg-amber-100 text-amber-950 text-center text-sm p-2">Design preview — sample content only. Inquiries are not active.</p>}
+          {children}
         </main>
         <Footer settings={settings} />
         <WhatsAppButton

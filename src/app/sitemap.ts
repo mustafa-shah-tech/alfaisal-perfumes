@@ -1,8 +1,7 @@
 import { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://alfaisalperfumes.com';
-  const lastModified = new Date();
+  const baseUrl = 'https://alfaisalperfumes.store';
 
   const routes = [
     '',
@@ -19,7 +18,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return routes.map((route) => ({
     url: `${baseUrl}${route}`,
-    lastModified,
     changeFrequency: route === '' ? 'weekly' : 'monthly',
     priority: route === '' ? 1.0 : route === '/contact' ? 0.9 : 0.8,
   }));
