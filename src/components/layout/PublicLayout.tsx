@@ -108,14 +108,6 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
           >
             Get a Free Quote
           </Link>
-          <Link
-            href="/admin"
-            onClick={() => setMobileMenuOpen(false)}
-            tabIndex={mobileMenuOpen ? 0 : -1}
-            className="w-full min-h-[36px] flex items-center justify-center text-xs text-[#A0988D] hover:text-white transition-colors"
-          >
-            Admin Portal →
-          </Link>
         </div>
       </aside>
 

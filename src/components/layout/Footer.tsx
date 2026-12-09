@@ -206,9 +206,6 @@ export default function Footer({ settings }: FooterProps) {
             <Link href="/terms" className="hover:text-[#D1C9BE] transition-colors">
               Terms of Service
             </Link>
-            <Link href="/admin/login" className="hover:text-[var(--color-accent)] transition-colors">
-              Staff Portal
-            </Link>
           </div>
         </div>
       </div>

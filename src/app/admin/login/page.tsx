@@ -27,16 +27,8 @@ export default function AdminLoginPage() {
 
     try {
       await login(email.trim(), password);
-    } catch (err: unknown) {
-      const errorObj = err as { message?: string; code?: string };
-      console.error('Login error:', err);
-      if (errorObj?.code === 'auth/invalid-credential' || errorObj?.code === 'auth/wrong-password') {
-        setError('Invalid email or password. Please verify your credentials.');
-      } else if (errorObj?.code === 'auth/user-not-found') {
-        setError('No administrator account found with this email.');
-      } else {
-        setError(errorObj?.message || 'Authentication failed. Please check your credentials.');
-      }
+    } catch {
+      setError('Unable to sign in. Check your credentials or try again later.');
     } finally {
       setLoading(false);
     }
@@ -92,7 +84,7 @@ export default function AdminLoginPage() {
             <input
               type="email"
               required
-              placeholder="admin@alfaisalperfumes.com"
+              placeholder="Email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full px-4 py-3 rounded-xl border border-[#E3DACB] text-sm text-[#1A1A1A] placeholder-[#6B6459]/50 focus:outline-none focus:ring-2 focus:ring-[#B08D57]"
