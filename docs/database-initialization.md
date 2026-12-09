@@ -1,0 +1,2 @@
+# Production initialization
+Use the trusted Cloud Shell directory with firebase-admin installed and Application Default Credentials. Copy scripts/initialize.cjs there and run node initialize.cjs --initialize alfaisal-perfumes. The transaction only creates missing baseline documents and preserves existing records. No sample testimonials, portfolio, products or inquiries are inserted. Client-approved content and legal pages remain required. Do not run the legacy demo seed against production.
