@@ -123,6 +123,7 @@ export default function AdminMediaPage() {
                   src={item.url}
                   alt={item.name}
                   fill
+                  sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 240px"
                   className="object-cover"
                 />
               </div>

@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect, useId } from 'react';
 import Image from 'next/image';
-import { auth } from '@/lib/firebase';
+import { collection, getDocsFromServer, query, orderBy, limit } from 'firebase/firestore';
+import { auth, db } from '@/lib/firebase';
 import { isAllowedImageUrl } from '@/lib/media-url';
 
 interface ImageUploadProps {
@@ -12,182 +13,126 @@ interface ImageUploadProps {
   folder?: string;
 }
 
-export default function ImageUpload({
-  label = 'Image',
-  value,
-  onChange,
-}: ImageUploadProps) {
-  const [uploading, setUploading] = useState(false);
+const MAX_UPLOAD = 3 * 1024 * 1024;
+const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+async function prepareImage(file: File): Promise<Blob> {
+  if (!TYPES.includes(file.type) || !file.size || file.size > 20 * 1024 * 1024) {
+    throw new Error('Choose a JPG, PNG or WebP image up to 20 MB.');
+  }
+  const bitmap = await createImageBitmap(file);
+  try {
+    if (!bitmap.width || !bitmap.height || bitmap.width * bitmap.height > 40_000_000) throw new Error('Image dimensions are too large.');
+    const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.size <= MAX_UPLOAD) return file;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Image preparation unavailable.');
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    for (const quality of [0.9, 0.8, 0.65, 0.5]) {
+      const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/webp', quality));
+      if (blob && TYPES.includes(blob.type) && blob.size <= MAX_UPLOAD) return blob;
+    }
+    throw new Error('Image is still too large. Choose a smaller image.');
+  } finally { bitmap.close(); }
+}
+
+export default function ImageUpload({ label = 'Image', value, onChange, folder }: ImageUploadProps) {
+  const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const lock = useRef(false);
+  const xhr = useRef<XMLHttpRequest | null>(null);
+  const [pending, setPending] = useState<Blob | null>(null);
+  const [preview, setPreview] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState('');
   const [customUrl, setCustomUrl] = useState('');
-  const [showUrlInput, setShowUrlInput] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [showUrl, setShowUrl] = useState(false);
+  const [library, setLibrary] = useState<{url: string; name: string}[] | null>(null);
+  const [libraryLoading, setLibraryLoading] = useState(false);
+  useEffect(() => {
+    if (!pending) { setPreview(''); return; }
+    const url = URL.createObjectURL(pending);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [pending]);
+  useEffect(() => () => xhr.current?.abort(), []);
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || uploading) return;
+  async function select(file?: File) {
+    if (!file || lock.current) return;
+    lock.current = true; setBusy(true); setError(''); setPending(null);
+    try { setPending(await prepareImage(file)); }
+    catch (err) { setError(err instanceof Error ? err.message : 'Unable to prepare image.'); }
+    finally { lock.current = false; setBusy(false); if (input.current) input.current.value = ''; }
+  }
 
-    setError('');
-
-    // Check size (3MB max)
-    if (file.size === 0 || file.size >= 3 * 1024 * 1024) {
-      setError('File size exceeds 3MB limit. Please choose a smaller image.');
-      return;
-    }
-
-    // Check type
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      setError('Only JPG, PNG and WebP images are accepted.');
-      return;
-    }
-
+  async function upload() {
+    if (!pending || lock.current) return;
+    lock.current = true; setBusy(true); setError(''); setProgress(0);
     try {
-      setUploading(true);
       const user = auth.currentUser;
       if (!user) throw new Error('Please sign in again.');
       const token = await user.getIdToken();
-      const response = await fetch('/api/media/upload', {
-        method: 'POST',
-        headers: { Authorization: 'Bearer ' + token, 'Content-Type': file.type },
-        body: file,
+      const url = await new Promise<string>((resolve, reject) => {
+        const request = new XMLHttpRequest();
+        xhr.current = request;
+        request.open('POST', '/api/media/upload');
+        request.timeout = 60000;
+        request.setRequestHeader('Authorization', 'Bearer ' + token);
+        request.setRequestHeader('Content-Type', pending.type);
+        request.upload.onprogress = e => { if (e.lengthComputable) setProgress(Math.round(e.loaded / e.total * 100)); };
+        request.onload = () => {
+          try {
+            const result = JSON.parse(request.responseText);
+            if (request.status < 200 || request.status >= 300 || typeof result.url !== 'string' || !isAllowedImageUrl(result.url)) throw new Error();
+            resolve(result.url);
+          } catch { reject(new Error('Upload failed. Retry or paste a Cloudinary URL.')); }
+        };
+        request.onerror = request.ontimeout = request.onabort = () => reject(new Error('Upload interrupted. Please retry.'));
+        request.send(pending);
       });
-      if (!response.ok) throw new Error('Image upload failed. Please retry or paste a Cloudinary URL.');
-      const { url } = await response.json();
-      if (typeof url !== 'string' || !isAllowedImageUrl(url)) throw new Error('Invalid upload response.');
-      onChange(url);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Image upload failed. Please retry.');
-    } finally {
-      setUploading(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
-    }
-  };
+      onChange(url); setPending(null);
+    } catch (err) { setError(err instanceof Error ? err.message : 'Upload failed.'); }
+    finally { xhr.current = null; lock.current = false; setBusy(false); setProgress(null); }
+  }
 
-  return (
-    <div className="space-y-2">
-      <label className="block text-xs font-semibold text-[#1A1A1A] uppercase tracking-wider">
-        {label}
-      </label>
-
-      {error && <p className="text-xs text-red-600 font-medium">{error}</p>}
-
-      {value ? (
-        <div className="flex items-center gap-4 p-3 bg-[#FAF7F2] rounded-xl border border-[#E3DACB]">
-          <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-white border border-[#E3DACB] flex-shrink-0">
-            <Image
-              src={value}
-              alt="Preview"
-              fill
-              className="object-cover"
-            />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-xs text-[#6B6459] truncate font-mono">{value}</p>
-            <p className="text-[11px] text-[#B08D57] mt-0.5">Image uploaded</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onChange('')}
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 border border-red-200 transition-colors"
-          >
-            Remove
-          </button>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          <div
-            onClick={() => { if (!uploading) fileInputRef.current?.click(); }}
-            className="border-2 border-dashed border-[#E3DACB] hover:border-[#B08D57] rounded-xl p-6 text-center cursor-pointer bg-[#FAF7F2]/50 hover:bg-[#FAF7F2] transition-colors"
-          >
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleFileChange}
-              accept="image/jpeg,image/png,image/webp"
-              disabled={uploading}
-              className="hidden"
-            />
-            {uploading ? (
-              <div className="space-y-2">
-                <div className="w-8 h-8 mx-auto border-2 border-[#B08D57] border-t-transparent rounded-full animate-spin" />
-                <p className="text-xs font-medium text-[#6B6459]">
-                  Uploading...
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-1">
-                <svg
-                  className="w-8 h-8 mx-auto text-[#B08D57]"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.5}
-                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                  />
-                </svg>
-                <p className="text-xs font-semibold text-[#1A1A1A]">
-                  Click to upload image
-                </p>
-                <p className="text-[10px] text-[#6B6459]">
-                  PNG, JPG, WebP up to 3MB
-                </p>
-              </div>
-            )}
-          </div>
-
-          {/* Or enter custom URL toggle */}
-          <div>
-            {!showUrlInput ? (
-              <button
-                type="button"
-                onClick={() => setShowUrlInput(true)}
-                className="text-[11px] text-[#B08D57] hover:underline font-medium"
-              >
-                + Or paste a Cloudinary image URL
-              </button>
-            ) : (
-              <div className="flex gap-2">
-                <input
-                  type="url"
-                  placeholder="https://res.cloudinary.com/..."
-                  value={customUrl}
-                  onChange={(e) => setCustomUrl(e.target.value)}
-                  className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-[#E3DACB] focus:outline-none focus:ring-1 focus:ring-[#B08D57]"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!isAllowedImageUrl(customUrl.trim())) {
-                      setError('Use a valid HTTPS Cloudinary or Firebase Storage image URL.');
-                      return;
-                    }
-                    if (customUrl.trim()) {
-                      setError('');
-                      onChange(customUrl.trim());
-                      setCustomUrl('');
-                      setShowUrlInput(false);
-                    }
-                  }}
-                  className="px-3 py-1.5 text-xs font-semibold bg-[#B08D57] text-white rounded-lg hover:bg-[#8F6F3E]"
-                >
-                  Apply
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowUrlInput(false)}
-                  className="px-2 py-1.5 text-xs text-[#6B6459]"
-                >
-                  Cancel
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+  async function openLibrary() {
+    setLibraryLoading(true); setError('');
+    try {
+      const snapshot = await getDocsFromServer(query(collection(db, 'mediaAssets'), orderBy('createdAt', 'desc'), limit(50)));
+      setLibrary(snapshot.docs.flatMap(d => {
+        const item = d.data();
+        return typeof item.url === 'string' && isAllowedImageUrl(item.url) && typeof item.name === 'string' ? [{url: item.url, name: item.name}] : [];
+      }));
+    } catch { setError('Media library unavailable. You can still upload or paste an image URL.'); }
+    finally { setLibraryLoading(false); }
+  }
+  const button = 'rounded-lg border border-[#E3DACB] px-3 py-2 text-xs font-semibold disabled:opacity-50';
+  return <div className="space-y-3">
+    <label htmlFor={id} className="block text-xs font-semibold uppercase tracking-wider">{label}</label>
+    {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
+    {value && <div className="flex items-center gap-3 rounded-xl border border-[#E3DACB] p-3">
+      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg"><Image src={value} alt="Current image" fill sizes="64px" className="object-cover" /></div>
+      <p className="min-w-0 flex-1 truncate text-xs">{value}</p>
+      <button type="button" className={button} disabled={busy} onClick={() => onChange('')}>Remove</button>
+    </div>}
+    <input id={id} ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={e => void select(e.target.files?.[0])} />
+    <button type="button" disabled={busy} onClick={() => input.current?.click()} className="w-full rounded-xl border-2 border-dashed border-[#E3DACB] p-4 text-sm disabled:opacity-50">{value ? 'Choose replacement image' : 'Choose image'}<span className="block text-xs opacity-70">JPG, PNG, WebP · up to 20 MB before compression</span></button>
+    {pending && <div className="space-y-2 rounded-xl border border-[#E3DACB] p-3">
+      {preview && <div className="relative h-48 w-full"><Image src={preview} alt="Selected image preview" fill sizes="(max-width: 640px) 90vw, 480px" unoptimized className="object-contain" /></div>}
+      <p className="text-xs">Prepared size: {(pending.size / 1024 / 1024).toFixed(2)} MB</p>
+      {progress !== null && <div role="status" className="space-y-1"><progress className="w-full" max={100} value={progress} /><p className="text-xs">{progress === 100 ? 'Processing on server…' : 'Uploading ' + progress + '%'}</p></div>}
+      <div className="flex gap-2"><button type="button" disabled={busy} className={button + ' bg-[#B08D57] text-white'} onClick={() => void upload()}>Upload image</button><button type="button" disabled={busy} className={button} onClick={() => setPending(null)}>Cancel</button></div>
+    </div>}
+    {busy && progress === null && <p role="status" className="text-xs">Preparing image…</p>}
+    <div className="flex flex-wrap gap-2">
+      <button type="button" className={button} disabled={busy} onClick={() => setShowUrl(v => !v)}>Paste image URL</button>
+      {folder !== 'media_library' && <button type="button" className={button} disabled={busy || libraryLoading} onClick={() => library !== null ? setLibrary(null) : void openLibrary()}>{libraryLoading ? 'Loading…' : library !== null ? 'Close library' : 'Choose from media library'}</button>}
     </div>
-  );
+    {showUrl && <div className="flex flex-wrap gap-2"><input aria-label="Image URL" type="url" value={customUrl} onChange={e => setCustomUrl(e.target.value)} className="min-w-0 flex-1 rounded-lg border p-2 text-xs" /><button type="button" disabled={busy} className={button} onClick={() => { if (!isAllowedImageUrl(customUrl.trim())) { setError('Use a valid HTTPS Cloudinary or Firebase Storage URL.'); return; } onChange(customUrl.trim()); setCustomUrl(''); setShowUrl(false); setPending(null); setError(''); }}>Apply</button></div>}
+    {library !== null && <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{library.length === 0 && <p className="text-xs">No saved images.</p>}{library.map(item => <button key={item.url} type="button" disabled={busy} className={button} onClick={() => { onChange(item.url); setPending(null); setLibrary(null); setError(''); }}><div className="relative h-20"><Image src={item.url} alt={item.name} fill sizes="120px" className="object-contain" /></div><span className="block truncate">{item.name}</span></button>)}</div>}
+  </div>;
 }
