@@ -1,5 +1,7 @@
 'use client';
 
+import { isDesignPreview } from '@/lib/firebase';
+
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -66,13 +68,13 @@ const SEED_PACKAGING: PackagingOption[] = [
 ];
 
 export default function PackagingPage() {
-  const [options, setOptions] = useState<PackagingOption[]>(SEED_PACKAGING);
+  const [options, setOptions] = useState<PackagingOption[]>(isDesignPreview ? SEED_PACKAGING : []);
 
   useEffect(() => {
     async function load() {
       try {
         const data = await getPackagingOptions(true);
-        if (data && data.length > 0) {
+        if (!isDesignPreview) {
           setOptions(data);
         }
       } catch (err) {

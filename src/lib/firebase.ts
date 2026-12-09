@@ -6,10 +6,15 @@ import { getAuth, Auth } from 'firebase/auth';
 import { getFirestore, Firestore } from 'firebase/firestore';
 import { getStorage, FirebaseStorage } from 'firebase/storage';
 
-export const isFirebaseConfigured = Boolean(
-  process.env.NEXT_PUBLIC_FIREBASE_API_KEY &&
-    !process.env.NEXT_PUBLIC_FIREBASE_API_KEY.includes('DummyKey')
-);
+export const isFirebaseConfigured = [
+  process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+].every(value => Boolean(value?.trim()) && !/dummykey|your_project|your_api_key|your_app_id/i.test(value || ''));
+
+// A design-only preview must be explicitly enabled and never takes live data.
+export const isDesignPreview = process.env.NEXT_PUBLIC_DESIGN_PREVIEW === 'true' && !isFirebaseConfigured;
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || 'AIzaSyDummyKeyForBuildOnly1234567890',
@@ -27,6 +32,7 @@ let db: Firestore;
 let storage: FirebaseStorage;
 
 try {
+  if (!isFirebaseConfigured) throw new Error('Firebase is not configured');
   app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
   auth = getAuth(app);
   db = getFirestore(app);

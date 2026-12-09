@@ -1,5 +1,7 @@
 'use client';
 
+import { isDesignPreview } from '@/lib/firebase';
+
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -48,13 +50,13 @@ const SEED_PORTFOLIO: PortfolioItem[] = [
 ];
 
 export default function PortfolioPage() {
-  const [items, setItems] = useState<PortfolioItem[]>(SEED_PORTFOLIO);
+  const [items, setItems] = useState<PortfolioItem[]>(isDesignPreview ? SEED_PORTFOLIO : []);
 
   useEffect(() => {
     async function load() {
       try {
         const data = await getPortfolio(true);
-        if (data && data.length > 0) {
+        if (!isDesignPreview) {
           setItems(data);
         }
       } catch (err) {

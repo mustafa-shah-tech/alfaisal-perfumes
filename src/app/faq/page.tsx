@@ -1,5 +1,7 @@
 'use client';
 
+import { isDesignPreview } from '@/lib/firebase';
+
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import PublicLayout from '@/components/layout/PublicLayout';
@@ -90,14 +92,14 @@ const SEED_FAQS: FAQ[] = [
 ];
 
 export default function FAQPage() {
-  const [faqs, setFaqs] = useState<FAQ[]>(SEED_FAQS);
+  const [faqs, setFaqs] = useState<FAQ[]>(isDesignPreview ? SEED_FAQS : []);
   const [openIds, setOpenIds] = useState<Record<string, boolean>>({ 'faq-1': true, 'faq-2': true });
 
   useEffect(() => {
     async function load() {
       try {
         const data = await getFAQs(true);
-        if (data && data.length > 0) {
+        if (!isDesignPreview) {
           setFaqs(data);
         }
       } catch (err) {

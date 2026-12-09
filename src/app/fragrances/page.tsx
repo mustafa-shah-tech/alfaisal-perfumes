@@ -1,5 +1,7 @@
 'use client';
 
+import { isDesignPreview } from '@/lib/firebase';
+
 import { useState, useEffect, useMemo } from 'react';
 import PublicLayout from '@/components/layout/PublicLayout';
 import FragranceCard from '@/components/fragrances/FragranceCard';
@@ -196,7 +198,7 @@ const SEED_FRAGRANCES: Fragrance[] = [
 
 export default function FragrancesPage() {
   const { settings } = useSettings();
-  const [fragrances, setFragrances] = useState<Fragrance[]>(SEED_FRAGRANCES);
+  const [fragrances, setFragrances] = useState<Fragrance[]>(isDesignPreview ? SEED_FRAGRANCES : []);
   const [selectedGender, setSelectedGender] = useState<string>('All');
   const [selectedFamily, setSelectedFamily] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -206,7 +208,7 @@ export default function FragrancesPage() {
     async function loadData() {
       try {
         const data = await getFragrances(true);
-        if (data && data.length > 0) {
+        if (!isDesignPreview) {
           setFragrances(data);
         }
       } catch (err) {
