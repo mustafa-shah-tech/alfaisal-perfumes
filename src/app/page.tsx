@@ -30,7 +30,7 @@ import FragranceModal from '@/components/fragrances/FragranceModal';
 const DEFAULT_HOME_CONTENT: HomeContent = {
   heroTitle: 'Your Name. Your Scent. Your Perfume Brand.',
   heroSubtitle: 'We build your perfume business, from the first fragrance to the finished bottle.',
-  heroImage: '',
+  heroImage: 'https://res.cloudinary.com/daw7lhirm/image/upload/v1796818292/hero-background.jpg',
   heroCtaText: 'Get a Free Quote',
   heroSecondaryCtaText: 'See How It Works',
   trustStrip: [
@@ -260,7 +260,7 @@ export default function HomePage() {
           getPortfolio(true),
           getTestimonials(true),
         ]);
-        if (hc) setHomeContent(hc);
+        if (hc) setHomeContent({ ...hc, heroImage: hc.heroImage?.trim() || DEFAULT_HOME_CONTENT.heroImage });
         if (!isDesignPreview) setFragrances(fr);
         if (!isDesignPreview) setSteps(st);
         if (!isDesignPreview) setPortfolio(po);
