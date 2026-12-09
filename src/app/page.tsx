@@ -273,6 +273,7 @@ export default function HomePage() {
   }, []);
 
   const vis = homeContent.sectionVisibility || DEFAULT_HOME_CONTENT.sectionVisibility;
+  const hasProcess = vis?.process !== false && steps.length > 0;
   const whatsappUrl = settings.whatsapp
     ? buildWhatsAppUrl(
         settings.whatsapp,
@@ -283,7 +284,7 @@ export default function HomePage() {
   return (
     <PublicLayout>
       {/* ══════════ HERO SECTION ══════════ */}
-      <section className="relative min-h-[80svh] lg:min-h-[88vh] flex items-center justify-center overflow-hidden bg-[var(--color-dark-bg)] text-white">
+      <section className="relative min-h-[min(760px,85svh)] lg:min-h-[88vh] flex items-center justify-center overflow-hidden bg-[var(--color-dark-bg)] text-white">
         {/* Atmosphere Background */}
         <div className="absolute inset-0">
           {homeContent.heroImage ? (
@@ -296,44 +297,41 @@ export default function HomePage() {
               className="object-cover opacity-25"
             />
           ) : (
-            <div className="absolute inset-0 bg-[#14110F]" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_25%,#423326_0%,#211a15_42%,#14110F_78%)]" />
           )}
           <div className="absolute inset-0 bg-gradient-to-b from-[#14110F]/60 via-transparent to-[#14110F]" />
         </div>
 
         {/* Hero Content */}
-        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-24 pb-16 sm:pt-28 sm:pb-20">
+        <div className="relative z-10 max-w-5xl w-full mx-auto px-6 sm:px-10 lg:px-12 text-center pt-28 pb-20 sm:pt-36 sm:pb-28">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md border border-[var(--color-accent)]/25 bg-[var(--color-accent)]/10 mb-5 sm:mb-6">
             <span className="text-[11px] sm:text-xs font-medium tracking-wide text-[var(--color-accent)]">
               Bespoke Private Label Perfumes (EDP / EDT)
             </span>
           </div>
 
-          <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-normal tracking-tight text-white leading-[1.1] sm:leading-[1.08] mb-5 sm:mb-6">
+          <h1 className="font-serif text-[clamp(2.6rem,7vw,5.5rem)] font-normal tracking-tight text-white leading-[1.02] text-balance mb-6 sm:mb-8">
             {homeContent.heroTitle}
           </h1>
 
-          <p className="max-w-2xl mx-auto text-sm sm:text-lg text-[#D1C9BE] font-normal leading-relaxed mb-8 sm:mb-10">
+          <p className="max-w-xl mx-auto text-base sm:text-lg text-[#D1C9BE] font-normal leading-relaxed mb-8 sm:mb-10">
             {homeContent.heroSubtitle}
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
             <Link
               href="/contact"
-              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-7 py-3 rounded-lg text-xs font-medium tracking-wide uppercase text-white bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] transition-colors duration-150"
+              className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center px-8 py-3 rounded-lg text-xs font-semibold tracking-wide uppercase text-[#14110F] bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] transition-colors duration-150"
             >
               {homeContent.heroCtaText || 'Get a Free Quote'}
             </Link>
-            <button
-              type="button"
-              onClick={() => {
-                const el = document.getElementById('how-it-works');
-                el?.scrollIntoView({ behavior: 'smooth' });
-              }}
+            <Link
+              href={hasProcess ? '#how-it-works' : '/services'}
               className="w-full sm:w-auto min-h-[44px] px-7 py-3 rounded-lg text-xs font-medium tracking-wide uppercase text-[#FAF7F2] border border-[#453D34] hover:bg-white/5 transition-colors duration-150 flex items-center justify-center gap-2"
             >
               <span>{homeContent.heroSecondaryCtaText || 'See How It Works'}</span>
-            </button>
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
           </div>
         </div>
       </section>
@@ -342,7 +340,7 @@ export default function HomePage() {
       {vis?.trustStrip !== false && homeContent.trustStrip && (
         <section className="bg-white border-y border-[var(--color-borders)] py-5 sm:py-7">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 items-center text-center">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-6 sm:gap-6 items-center text-center">
               {homeContent.trustStrip.map((item, idx) => {
                 const iconsMap: Record<string, typeof ShieldCheck> = {
                   shield: ShieldCheck,
@@ -392,12 +390,12 @@ export default function HomePage() {
       )}
 
       {/* ══════════ OUR PROCESS ══════════ */}
-      {vis?.process !== false && steps && (
-        <section id="how-it-works" className="py-14 sm:py-20 md:py-24 bg-[var(--color-surface)] border-y border-[var(--color-borders)]">
+      {hasProcess && (
+        <section id="how-it-works" className="scroll-mt-28 py-14 sm:py-20 md:py-24 bg-[var(--color-surface)] border-y border-[var(--color-borders)]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
               <span className="text-xs font-medium tracking-wider text-[var(--color-accent-dark)] uppercase">
-                Five Simple Steps
+                Our Process
               </span>
               <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-normal text-[var(--color-primary-text)]">
                 Our Creation Process
@@ -408,12 +406,12 @@ export default function HomePage() {
             </div>
 
             {/* Desktop 5-Column Timeline */}
-            <div className="hidden lg:grid grid-cols-5 gap-6 relative">
+            <div className="hidden lg:grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-6 relative">
               <div className="absolute top-7 left-12 right-12 h-px bg-[var(--color-borders)] z-0" />
               {steps.map((step, idx) => (
                 <div key={step.id || idx} className="relative z-10 flex flex-col items-center text-center">
                   <div className="w-14 h-14 rounded-lg bg-white border border-[var(--color-borders)] flex items-center justify-center font-mono text-sm font-medium text-[var(--color-accent-dark)] shadow-sm mb-5">
-                    0{idx + 1}
+                    {String(idx + 1).padStart(2, '0')}
                   </div>
                   <h3 className="font-serif text-lg font-medium text-[var(--color-primary-text)] mb-2">
                     {step.title}
@@ -471,7 +469,7 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {fragrances.slice(0, 4).map((frag) => (
               <FragranceCard
                 key={frag.id}
@@ -541,6 +539,7 @@ export default function HomePage() {
                     src={item.imageUrl || placeholderImage(600, 450, item.brandName, 'brand')}
                     alt={item.brandName}
                     fill
+                    sizes="(max-width: 767px) 100vw, 33vw"
                     className="object-cover"
                   />
                 </div>
@@ -609,7 +608,7 @@ export default function HomePage() {
       {vis?.cta !== false && (
         <section className="py-14 sm:py-20 md:py-24 bg-[var(--color-dark-bg)] text-white text-center relative overflow-hidden">
           <div className="relative z-10 max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
-            <h2 className="font-serif text-2xl sm:text-4xl md:text-5xl font-normal text-white tracking-tight leading-tight">
+            <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-white tracking-tight leading-tight text-balance">
               {homeContent.ctaTitle}
             </h2>
             <p className="text-sm sm:text-base text-[#D1C9BE] leading-relaxed font-normal">
