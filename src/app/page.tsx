@@ -290,35 +290,35 @@ export default function HomePage() {
           {homeContent.heroImage ? (
             <Image
               src={homeContent.heroImage}
-              alt="Alfaisal Perfumes Hero"
+              alt=""
               fill
               priority
               sizes="100vw"
-              className="object-cover opacity-25"
+              className="object-cover object-[42%_center] sm:object-center opacity-90"
             />
           ) : (
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_25%,#423326_0%,#211a15_42%,#14110F_78%)]" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-b from-[#14110F]/60 via-transparent to-[#14110F]" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,17,15,.86)_0%,rgba(20,17,15,.62)_45%,rgba(20,17,15,.74)_75%,#14110F_100%)] md:bg-[linear-gradient(90deg,rgba(20,17,15,.88)_0%,rgba(20,17,15,.74)_38%,rgba(20,17,15,.12)_100%)]" /><div className="absolute inset-0 bg-gradient-to-t from-[#14110F] via-transparent to-[#14110F]/35" />
         </div>
 
         {/* Hero Content */}
-        <div className="relative z-10 max-w-5xl w-full mx-auto px-6 sm:px-10 lg:px-12 text-center pt-28 pb-20 sm:pt-36 sm:pb-28">
+        <div className="relative z-10 max-w-5xl w-full mx-auto px-6 sm:px-10 lg:px-12 text-center md:text-left pt-28 pb-20 sm:pt-36 sm:pb-28 md:max-w-7xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md border border-[var(--color-accent)]/25 bg-[var(--color-accent)]/10 mb-5 sm:mb-6">
             <span className="text-[11px] sm:text-xs font-medium tracking-wide text-[var(--color-accent)]">
               Bespoke Private Label Perfumes (EDP / EDT)
             </span>
           </div>
 
-          <h1 className="font-serif text-[clamp(2.6rem,7vw,5.5rem)] font-normal tracking-tight text-white leading-[1.02] text-balance mb-6 sm:mb-8">
+          <h1 className="font-serif text-[clamp(2.6rem,6vw,5rem)] md:max-w-[60%] font-normal tracking-tight text-white leading-[1.02] text-balance mb-6 sm:mb-8">
             {homeContent.heroTitle}
           </h1>
 
-          <p className="max-w-xl mx-auto text-base sm:text-lg text-[#D1C9BE] font-normal leading-relaxed mb-8 sm:mb-10">
+          <p className="max-w-xl mx-auto md:mx-0 text-base sm:text-lg text-[#D1C9BE] font-normal leading-relaxed mb-8 sm:mb-10">
             {homeContent.heroSubtitle}
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center md:justify-start gap-3 sm:gap-4">
             <Link
               href="/contact"
               className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center px-8 py-3 rounded-lg text-xs font-semibold tracking-wide uppercase text-[#14110F] bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] transition-colors duration-150"
