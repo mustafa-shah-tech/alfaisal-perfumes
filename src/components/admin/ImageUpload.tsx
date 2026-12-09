@@ -4,6 +4,7 @@ import { useState, useRef } from 'react';
 import Image from 'next/image';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { storage } from '@/lib/firebase';
+import { isAllowedImageUrl } from '@/lib/media-url';
 
 interface ImageUploadProps {
   label?: string;
@@ -32,58 +33,38 @@ export default function ImageUpload({
     setError('');
 
     // Check size (5MB max)
-    if (file.size > 5 * 1024 * 1024) {
+    if (file.size === 0 || file.size >= 5 * 1024 * 1024) {
       setError('File size exceeds 5MB limit. Please choose a smaller image.');
       return;
     }
 
     // Check type
-    if (!file.type.startsWith('image/')) {
-      setError('Only image files (JPG, PNG, WebP, SVG) are accepted.');
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setError('Only JPG, PNG and WebP images are accepted.');
       return;
     }
 
     try {
       setUploading(true);
+      if (!process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || !storage?.app) {
+        throw new Error('Direct upload is unavailable. Upload to Cloudinary and paste the HTTPS image URL below.');
+      }
       const filename = `${folder}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
       const storageRef = ref(storage, filename);
-      const uploadTask = uploadBytesResumable(storageRef, file);
-
-      uploadTask.on(
-        'state_changed',
-        (snapshot) => {
-          const prog = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-          setProgress(Math.round(prog));
-        },
-        (err) => {
-          console.error('Storage upload error:', err);
-          // If storage isn't configured, read as base64 data url for preview/local usage
-          const reader = new FileReader();
-          reader.onload = (event) => {
-            if (event.target?.result) {
-              onChange(event.target.result as string);
-            }
-          };
-          reader.readAsDataURL(file);
-          setUploading(false);
-        },
-        async () => {
-          const downloadUrl = await getDownloadURL(uploadTask.snapshot.ref);
-          onChange(downloadUrl);
-          setUploading(false);
-          setProgress(0);
-        }
-      );
+      const task = uploadBytesResumable(storageRef, file);
+      await new Promise<void>((resolve, reject) => {
+        task.on('state_changed', snapshot => {
+          setProgress(Math.round(snapshot.bytesTransferred / snapshot.totalBytes * 100));
+        }, reject, resolve);
+      });
+      const url = await getDownloadURL(task.snapshot.ref);
+      onChange(url);
     } catch (err: unknown) {
-      console.warn('Fallback to local data url:', err);
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        if (event.target?.result) {
-          onChange(event.target.result as string);
-        }
-      };
-      reader.readAsDataURL(file);
+      setError(err instanceof Error ? err.message : 'Image upload failed. Please retry.');
+    } finally {
       setUploading(false);
+      setProgress(0);
+      if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
 
@@ -127,7 +108,7 @@ export default function ImageUpload({
               type="file"
               ref={fileInputRef}
               onChange={handleFileChange}
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp"
               className="hidden"
             />
             {uploading ? (
@@ -170,13 +151,13 @@ export default function ImageUpload({
                 onClick={() => setShowUrlInput(true)}
                 className="text-[11px] text-[#B08D57] hover:underline font-medium"
               >
-                + Or paste an external image URL
+                + Or paste a Cloudinary image URL
               </button>
             ) : (
               <div className="flex gap-2">
                 <input
                   type="url"
-                  placeholder="https://example.com/image.jpg"
+                  placeholder="https://res.cloudinary.com/..."
                   value={customUrl}
                   onChange={(e) => setCustomUrl(e.target.value)}
                   className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-[#E3DACB] focus:outline-none focus:ring-1 focus:ring-[#B08D57]"
@@ -184,7 +165,12 @@ export default function ImageUpload({
                 <button
                   type="button"
                   onClick={() => {
+                    if (!isAllowedImageUrl(customUrl.trim())) {
+                      setError('Use a valid HTTPS Cloudinary or Firebase Storage image URL.');
+                      return;
+                    }
                     if (customUrl.trim()) {
+                      setError('');
                       onChange(customUrl.trim());
                       setCustomUrl('');
                       setShowUrlInput(false);
