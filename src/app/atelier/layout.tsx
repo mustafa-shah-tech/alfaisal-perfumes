@@ -20,7 +20,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   // Guard protected admin routes
   useEffect(() => {
     if (!loading && !user && !isLoginPage) {
-      router.push('/atelier/login');
+      router.replace('/atelier/login');
     }
   }, [user, loading, isLoginPage, router]);
 
