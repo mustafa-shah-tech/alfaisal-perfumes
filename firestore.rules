@@ -24,22 +24,22 @@ service cloud.firestore {
     }
 
     match /fragrances/{doc} {
-      allow read: if true;
+      allow read: if isAdmin() || resource.data.visible == true;
       allow write: if isAdmin();
     }
 
     match /packagingOptions/{doc} {
-      allow read: if true;
+      allow read: if isAdmin() || resource.data.visible == true;
       allow write: if isAdmin();
     }
 
     match /portfolio/{doc} {
-      allow read: if true;
+      allow read: if isAdmin() || resource.data.visible == true;
       allow write: if isAdmin();
     }
 
     match /testimonials/{doc} {
-      allow read: if true;
+      allow read: if isAdmin() || resource.data.visible == true;
       allow write: if isAdmin();
     }
 
@@ -59,7 +59,7 @@ service cloud.firestore {
     }
 
     match /faqs/{doc} {
-      allow read: if true;
+      allow read: if isAdmin() || resource.data.visible == true;
       allow write: if isAdmin();
     }
 
