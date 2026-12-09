@@ -1,5 +1,7 @@
 'use client';
 
+import Image from 'next/image';
+
 import { isDesignPreview } from '@/lib/firebase';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -251,13 +253,13 @@ export default function FragrancesPage() {
       <div className="py-10 sm:py-12 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Title and Intro */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-          <span className="text-xs font-semibold tracking-[0.25em] text-[var(--color-accent)] uppercase">
+          <span className="text-xs font-semibold tracking-[0.25em] text-[var(--color-accent-ink)] uppercase">
             Private Label Olfactory Library
           </span>
-          <h1 className="mt-3 font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-[var(--color-primary-text)] tracking-tight">
+          <h1 className="mt-3 brand-page-title font-serif text-primary-text tracking-tight">
             Curated Fragrance Collection
           </h1>
-          <div className="w-16 h-0.5 bg-[var(--color-accent)] mx-auto mt-6 mb-6" />
+          <span aria-hidden="true" className="brand-divider mx-auto mt-6 mb-6" />
           <p className="text-base text-[var(--color-secondary-text)] leading-relaxed">
             Select from our master formulation archive to brand under your own name. Every scent is formulated with high perfume oil concentration (EDP / EDT) for projection, longevity, and timeless appeal.
           </p>
@@ -275,7 +277,7 @@ export default function FragrancesPage() {
                   onClick={() => setSelectedGender(gender)}
                   className={`px-3.5 sm:px-4 min-h-[36px] text-xs font-semibold rounded-full transition-all duration-200 whitespace-nowrap ${
                     selectedGender === gender
-                      ? 'bg-[var(--color-accent)] text-white shadow-sm'
+                      ? 'brand-action shadow-sm'
                       : 'text-[var(--color-secondary-text)] hover:text-[var(--color-primary-text)]'
                   }`}
                 >
@@ -291,7 +293,7 @@ export default function FragrancesPage() {
                 <select
                   value={selectedFamily}
                   onChange={(e) => setSelectedFamily(e.target.value)}
-                  className="w-full sm:w-48 px-3.5 py-2 text-xs font-medium bg-white rounded-lg border border-[var(--color-borders)] text-[var(--color-primary-text)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
+                  className="w-full sm:w-48 px-3.5 py-2 text-xs font-medium bg-white rounded-lg border border-[var(--color-borders)] text-[var(--color-primary-text)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ink)]"
                   aria-label="Filter by fragrance family"
                 >
                   <option value="All">All Fragrance Families</option>
@@ -310,7 +312,7 @@ export default function FragrancesPage() {
                   placeholder="Search notes, names..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 text-xs bg-white rounded-lg border border-[var(--color-borders)] text-[var(--color-primary-text)] placeholder-[var(--color-secondary-text)]/60 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
+                  className="w-full pl-9 pr-4 py-2 text-xs bg-white rounded-lg border border-[var(--color-borders)] text-[var(--color-primary-text)] placeholder-[var(--color-secondary-text)]/60 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ink)]"
                 />
                 <svg
                   className="w-4 h-4 absolute left-3 top-2.5 text-[var(--color-secondary-text)]"
@@ -343,7 +345,7 @@ export default function FragrancesPage() {
                 onClick={() => setSelectedFamily(selectedFamily === fam ? 'All' : fam)}
                 className={`text-[11px] px-2.5 py-1 rounded-md transition-colors ${
                   selectedFamily === fam
-                    ? 'bg-[var(--color-accent)]/20 text-[var(--color-accent-dark)] font-semibold border border-[var(--color-accent)]/40'
+                    ? 'bg-[var(--color-accent)]/20 text-[var(--color-accent-ink)] font-semibold border border-[var(--color-accent)]/40'
                     : 'bg-white/60 text-[var(--color-secondary-text)] hover:bg-white border border-[var(--color-borders)]'
                 }`}
               >
@@ -357,7 +359,7 @@ export default function FragrancesPage() {
                   setSelectedFamily('All');
                   setSearchQuery('');
                 }}
-                className="text-[11px] font-semibold text-[var(--color-accent-dark)] hover:underline ml-auto"
+                className="text-[11px] font-semibold text-[var(--color-accent-ink)] hover:underline ml-auto"
               >
                 Reset All Filters
               </button>
@@ -378,11 +380,7 @@ export default function FragrancesPage() {
           </div>
         ) : (
           <div className="text-center py-24 bg-white/60 rounded-3xl border border-[var(--color-borders)]">
-            <div className="w-14 h-14 mx-auto rounded-full bg-[var(--color-surface)] flex items-center justify-center text-[var(--color-secondary-text)] mb-4">
-              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-              </svg>
-            </div>
+            <Image src="/brand/logos/monogram-light-surface.svg" alt="" width={36} height={40} className="mx-auto mb-4" />
             <h3 className="font-serif text-xl font-semibold text-[var(--color-primary-text)]">
               No fragrances match your filters
             </h3>
@@ -395,7 +393,7 @@ export default function FragrancesPage() {
                 setSelectedFamily('All');
                 setSearchQuery('');
               }}
-              className="mt-6 px-5 py-2 text-xs font-semibold uppercase tracking-wider rounded-full bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-dark)] transition-colors"
+              className="mt-6 px-5 py-2 text-xs font-semibold uppercase tracking-wider rounded-full brand-action transition-colors"
             >
               Clear Filters
             </button>

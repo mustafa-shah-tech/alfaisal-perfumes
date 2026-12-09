@@ -71,13 +71,13 @@ export default function PortfolioPage() {
       <div className="py-10 sm:py-12 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Title */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
-          <span className="text-xs font-semibold tracking-[0.25em] text-[var(--color-accent)] uppercase">
+          <span className="text-xs font-semibold tracking-[0.25em] text-[var(--color-accent-ink)] uppercase">
             Client Brand Showcase
           </span>
-          <h1 className="mt-3 font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-[var(--color-primary-text)] tracking-tight">
+          <h1 className="mt-3 brand-page-title font-serif text-primary-text tracking-tight">
             Brands We’ve Built
           </h1>
-          <div className="w-16 h-0.5 bg-[var(--color-accent)] mx-auto mt-6 mb-6" />
+          <span aria-hidden="true" className="brand-divider mx-auto mt-6 mb-6" />
           <p className="text-sm sm:text-base text-[var(--color-secondary-text)] leading-relaxed">
             From emerging fashion houses and boutique salons to retail entrepreneurs, we have brought distinctive fragrance concepts from initial idea to commercially successful retail products.
           </p>
@@ -99,7 +99,7 @@ export default function PortfolioPage() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
                 <div className="absolute bottom-4 left-6 right-6">
-                  <span className="text-xs font-semibold uppercase tracking-widest text-[var(--color-accent)]">
+                  <span className="text-xs font-semibold uppercase tracking-widest text-[var(--color-accent-ink)]">
                     Private Label Project
                   </span>
                   <h3 className="font-serif text-2xl font-bold text-white mt-0.5">
@@ -119,7 +119,7 @@ export default function PortfolioPage() {
                   </span>
                   <Link
                     href={`/contact?brandReference=${encodeURIComponent(item.brandName)}`}
-                    className="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent-dark)] hover:text-[var(--color-accent)] inline-flex items-center gap-1"
+                    className="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent-ink)] hover:underline inline-flex items-center gap-1"
                   >
                     Build similar brand →
                   </Link>
@@ -140,7 +140,7 @@ export default function PortfolioPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               href="/contact"
-              className="px-8 py-3.5 rounded-full text-xs font-semibold tracking-wider uppercase text-white bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] shadow-sm transition-all"
+              className="px-8 py-3.5 rounded-full text-xs font-semibold tracking-wider uppercase brand-action shadow-sm transition-all"
             >
               Start Your Brand Project
             </Link>

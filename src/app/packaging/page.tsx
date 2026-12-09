@@ -89,13 +89,13 @@ export default function PackagingPage() {
       <div className="py-10 sm:py-12 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Title */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
-          <span className="text-xs font-semibold tracking-[0.25em] text-[var(--color-accent)] uppercase">
+          <span className="text-xs font-semibold tracking-[0.25em] text-[var(--color-accent-ink)] uppercase">
             Bespoke Hardware & Presentation
           </span>
-          <h1 className="mt-3 font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-[var(--color-primary-text)] tracking-tight">
+          <h1 className="mt-3 brand-page-title font-serif text-primary-text tracking-tight">
             Packaging & Branding Options
           </h1>
-          <div className="w-16 h-0.5 bg-[var(--color-accent)] mx-auto mt-6 mb-6" />
+          <span aria-hidden="true" className="brand-divider mx-auto mt-6 mb-6" />
           <p className="text-sm sm:text-base text-[var(--color-secondary-text)] leading-relaxed">
             Your brand visual identity begins where the customer touches the bottle. Explore our customizable bottles, closures, label materials, and rigid gift boxes engineered to rival international perfume houses.
           </p>
@@ -118,7 +118,7 @@ export default function PackagingPage() {
               </div>
               <div className="p-6 flex-1 flex flex-col justify-between">
                 <div>
-                  <h3 className="font-serif text-xl font-bold text-[var(--color-primary-text)] mb-3 group-hover:text-[var(--color-accent)] transition-colors">
+                  <h3 className="font-serif text-xl font-bold text-[var(--color-primary-text)] mb-3 group-hover:text-[var(--color-accent-ink)] transition-colors">
                     {item.title}
                   </h3>
                   <p className="text-sm text-[var(--color-secondary-text)] leading-relaxed">
@@ -128,7 +128,7 @@ export default function PackagingPage() {
                 <div className="mt-6 pt-4 border-t border-[var(--color-borders)]/60">
                   <Link
                     href="/contact"
-                    className="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent-dark)] hover:text-[var(--color-accent)] inline-flex items-center gap-1.5"
+                    className="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent-ink)] hover:underline inline-flex items-center gap-1.5"
                   >
                     Select this option for your quote →
                   </Link>
@@ -150,7 +150,7 @@ export default function PackagingPage() {
           </div>
           <Link
             href="/contact"
-            className="w-full md:w-auto text-center whitespace-nowrap min-h-[44px] inline-flex items-center justify-center px-6 sm:px-8 py-3 rounded-lg text-xs font-semibold tracking-wider uppercase text-white bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] shadow-sm transition-colors"
+            className="w-full md:w-auto text-center whitespace-nowrap min-h-[44px] inline-flex items-center justify-center px-6 sm:px-8 py-3 rounded-lg text-xs font-semibold tracking-wider uppercase brand-action shadow-sm transition-colors"
           >
             Consult with Our Engineers
           </Link>

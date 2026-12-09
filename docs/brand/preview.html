@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Al-Faisal Perfumes · Brand Preview</title>
+  <link rel="icon" href="../../public/brand/icons/favicon.svg">
+  <link rel="stylesheet" href="../../src/styles/brand.css">
+  <style>
+    @font-face { font-family: Cormorant; src: url('../../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2'); font-weight: 600; font-display: swap; }
+    @font-face { font-family: Inter; src: url('../../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2'); font-display: swap; }
+    @font-face { font-family: Inter; src: url('../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2'); font-weight: 600; font-display: swap; }
+    * { box-sizing: border-box; }
+    html { color: var(--color-pt); background: var(--color-bg); font-family: Inter, Arial, sans-serif; line-height: 1.6; }
+    body, h1, h2, h3, figure, p { margin: 0; }
+    a { color: var(--color-accent-ink); }
+    a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--color-accent-ink); outline-offset: 3px; }
+    img { display: block; max-width: 100%; }
+    h1, h2, h3 { font-family: Cormorant, Georgia, serif; font-weight: 600; line-height: 1; }
+    h1 { font-size: var(--brand-heading-hero); }
+    h2 { font-size: var(--brand-heading-section); margin-bottom: 1.25rem; }
+    h3 { font-size: 1.7rem; }
+    code, figcaption, .note { font-size: .8rem; }
+    .wrap { width: min(100% - 2 * var(--brand-gutter), 1152px); margin-inline: auto; }
+    .hero { position: relative; background: radial-gradient(ellipse at 82% 35%, #3B2D1E, var(--brand-black) 67%); color: var(--color-on-dark); padding: 1.5rem 0 3rem; }
+    .hero header, .hero-grid, .toolbar, .steps { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .hero header { border-bottom: 1px solid var(--color-dark-border); padding-bottom: .9rem; }
+    .hero header img { width: 32px; }
+    .hero-grid { padding: clamp(2rem, 8vw, 6rem) 0; }
+    .hero-grid img { width: clamp(9rem, 23vw, 17rem); margin-inline: auto; }
+    .hero-grid p { color: var(--color-dark-muted); margin-top: 1rem; }
+    .hero h1 { max-width: 9ch; margin-top: .6rem; }
+    .meta { font-size: .72rem; font-weight: 600; letter-spacing: var(--brand-label-spacing); text-transform: uppercase; color: var(--color-accent-ink); }
+    .divider { height: 1.125rem; width: 8rem; margin: .75rem 0 1rem; }
+    section { padding-block: clamp(2rem, 5vw, 4.5rem); border-bottom: 1px solid var(--color-bd); }
+    .split, .gallery, .swatches, .types { display: grid; gap: 1rem; }
+    .split { grid-template-columns: 1fr 1fr; }
+    .gallery { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.25rem), 1fr)); }
+    .swatches { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+    .types { grid-template-columns: 1fr 1fr; }
+    .specimen, .panel { overflow: hidden; border: 1px solid var(--color-bd); border-radius: var(--brand-radius-card); background: var(--brand-paper); }
+    .specimen .mount { display: grid; height: 10rem; place-items: center; padding: .8rem; }
+    .specimen img { width: auto; height: 6.75rem; object-fit: contain; }
+    .lockup .mount { height: 12.5rem; }
+    .lockup img { height: 8rem; }
+    .mount.dark { background: var(--brand-black); }
+    .mount.ivory { background: var(--brand-ivory); }
+    figcaption { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .6rem .8rem; color: var(--color-st); }
+    .panel { padding: clamp(1rem, 3vw, 1.75rem); }
+    .panel.dark { background: var(--brand-black); color: var(--color-on-dark); border-color: var(--color-dark-border); }
+    .panel .note { margin: .6rem 0; }
+    .steps { flex-wrap: wrap; justify-content: flex-start; gap: 1.6rem; margin: 1.15rem 0 .4rem; align-items: flex-end; }
+    .steps figure { display: grid; justify-items: center; gap: .4rem; }
+    .steps figcaption { padding: 0; }
+    .steps img { width: var(--sample); height: var(--sample); }
+    .swatch { background: var(--swatch); min-height: 5.4rem; padding: .75rem; font-size: .82rem; font-weight: 600; color: var(--swatch-ink, var(--brand-black)); border-radius: var(--brand-radius-control); border: 1px solid var(--color-bd); }
+    .swatch code { display: block; }
+    .font-serif { font: 600 clamp(2.4rem, 6vw, 4.2rem)/1.04 Cormorant, Georgia, serif; }
+    .font-inter { font: 600 clamp(1.5rem, 4vw, 3rem)/1.16 Inter, Arial, sans-serif; }
+    label { font-size: .86rem; font-weight: 600; }
+    input { font: inherit; width: 100%; margin: .35rem 0 1rem; min-height: 44px; border: 1px solid var(--color-control-border); border-radius: var(--brand-radius-control); padding: .55rem .75rem; }
+    button { font: 600 .8rem/1.4 Inter, Arial, sans-serif; min-height: 44px; cursor: pointer; border-radius: var(--brand-radius-control); padding: .5rem 1rem; border: 1px solid transparent; transition: background-color var(--brand-duration) var(--brand-ease); }
+    .outline { color: var(--color-accent-ink); border-color: currentColor; background: transparent; }
+    .toolbar { justify-content: start; flex-wrap: wrap; margin-top: 1rem; }
+    .status { display: inline-block; padding: .25rem .55rem; border-radius: .3rem; font-size: .8rem; font-weight: 600; color: var(--status); background: var(--status-bg); }
+    .share { width: 100%; border-radius: var(--brand-radius-card); }
+    footer { padding: 1.5rem 0 3rem; color: var(--color-st); }
+    @media (max-width: 640px) { .split, .types { grid-template-columns: 1fr; } .hero-grid { flex-direction: column; align-items: start; gap: 2rem; } .hero-grid img { order: -1; margin: 0; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="hero brand-dark">
+    <div class="wrap">
+      <header><img src="../../public/brand/logos/monogram-dark-surface.svg" width="32" height="36" alt="Al-Faisal AF"><span class="meta">Brand preview</span></header>
+      <div class="hero-grid">
+        <div>
+          <div class="meta">Private-label perfume manufacturing</div>
+          <h1>Al-Faisal Perfumes</h1>
+          <img class="divider" style="width:8rem" src="../../public/brand/patterns/divider.svg" alt="">
+          <p>The crowned AF, drawn from the original gold artwork.</p>
+        </div>
+        <img src="../../public/brand/logos/monogram.svg" width="268" height="300" alt="Primary metallic gold monogram">
+      </div>
+    </div>
+  </div>
+  <main class="wrap">
+    <section aria-labelledby="logos">
+      <h2 id="logos">Monogram variants</h2>
+      <div class="gallery">
+        <figure class="specimen"><div class="mount dark"><img src="../../public/brand/logos/monogram.svg" alt=""></div><figcaption>Metallic gold</figcaption></figure>
+        <figure class="specimen"><div class="mount dark"><img src="../../public/brand/logos/monogram-gold.svg" alt=""></div><figcaption>Solid gold</figcaption></figure>
+        <figure class="specimen"><div class="mount dark"><img src="../../public/brand/logos/monogram-dark-surface.svg" alt=""></div><figcaption>Dark surface</figcaption></figure>
+        <figure class="specimen"><div class="mount ivory"><img src="../../public/brand/logos/monogram-light-surface.svg" alt=""></div><figcaption>Light surface</figcaption></figure>
+        <figure class="specimen"><div class="mount"><img src="../../public/brand/logos/monogram-black.svg" alt=""></div><figcaption>Black ink</figcaption></figure>
+        <figure class="specimen"><div class="mount dark"><img src="../../public/brand/logos/monogram-white.svg" alt=""></div><figcaption>Reversed white</figcaption></figure>
+      </div>
+    </section>
+    <section aria-labelledby="signatures">
+      <h2 id="signatures">Wordmark and lockups</h2>
+      <div class="gallery">
+        <figure class="specimen lockup"><div class="mount ivory"><img src="../../public/brand/logos/horizontal.svg" alt=""></div><figcaption>Horizontal</figcaption></figure>
+        <figure class="specimen lockup"><div class="mount dark"><img src="../../public/brand/logos/stacked.svg" alt=""></div><figcaption>Stacked</figcaption></figure>
+        <figure class="specimen lockup"><div class="mount"><img src="../../public/brand/logos/wordmark.svg" alt=""></div><figcaption>Wordmark</figcaption></figure>
+      </div>
+    </section>
+    <section aria-labelledby="icons">
+      <h2 id="icons">Icons at actual size</h2>
+      <div class="split">
+        <div class="panel">
+          <h3>Favicon</h3>
+          <div class="steps">
+            <figure><img style="--sample:16px" src="../../public/brand/icons/favicon-16x16.png" alt=""><figcaption>16 px</figcaption></figure>
+            <figure><img style="--sample:24px" src="../../public/brand/icons/favicon.svg" alt=""><figcaption>24 px</figcaption></figure>
+            <figure><img style="--sample:32px" src="../../public/brand/icons/favicon-32x32.png" alt=""><figcaption>32 px</figcaption></figure>
+            <figure><img style="--sample:48px" src="../../public/brand/icons/favicon.svg" alt=""><figcaption>48 px</figcaption></figure>
+            <figure><img style="--sample:64px" src="../../public/brand/icons/favicon.svg" alt=""><figcaption>64 px</figcaption></figure>
+          </div>
+        </div>
+        <div class="panel dark brand-dark">
+          <h3>Square and circular crops</h3>
+          <div class="steps">
+            <figure><img style="--sample:64px" src="../../public/brand/icons/square.svg" alt=""><figcaption style="color:var(--color-dark-muted)">Square</figcaption></figure>
+            <figure><img style="--sample:64px;border-radius:50%" src="../../public/brand/social/profile.svg" alt=""><figcaption style="color:var(--color-dark-muted)">Social circle</figcaption></figure>
+            <figure><img style="--sample:64px" src="../../public/brand/icons/icon-maskable.svg" alt=""><figcaption style="color:var(--color-dark-muted)">Maskable</figcaption></figure>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section aria-labelledby="palette">
+      <h2 id="palette">Palette</h2>
+      <div class="swatches">
+        <div class="swatch" style="--swatch:var(--brand-gold)">Brand gold<code>#CBA044</code></div>
+        <div class="swatch" style="--swatch:var(--brand-gold-light)">Light gold<code>#F0D794</code></div>
+        <div class="swatch" style="--swatch:var(--brand-gold-deep)">Dark gold<code>#A47427</code></div>
+        <div class="swatch" style="--swatch:var(--brand-champagne)">Champagne<code>#E0BF70</code></div>
+        <div class="swatch" style="--swatch:var(--brand-gold-ink);--swatch-ink:var(--brand-ivory)">Deep gold ink<code>#78531F</code></div>
+        <div class="swatch" style="--swatch:var(--brand-black);--swatch-ink:var(--brand-ivory)">Luxury black<code>#14110F</code></div>
+        <div class="swatch" style="--swatch:var(--brand-charcoal);--swatch-ink:var(--brand-ivory)">Charcoal<code>#2A2520</code></div>
+        <div class="swatch" style="--swatch:var(--brand-ivory)">Warm ivory<code>#FAF7F2</code></div>
+        <div class="swatch" style="--swatch:var(--brand-sand)">Sand<code>#EFE8DC</code></div>
+        <div class="swatch" style="--swatch:var(--brand-neutral);--swatch-ink:var(--brand-ivory)">Warm neutral<code>#6B6459</code></div>
+        <div class="swatch" style="--swatch:var(--brand-metallic)">Metallic gold</div>
+        <div class="swatch" style="--swatch:var(--brand-foil-shadow);--swatch-ink:#000000">Foil accent</div>
+      </div>
+    </section>
+    <section aria-labelledby="type">
+      <h2 id="type">Typography</h2>
+      <div class="types">
+        <div class="panel"><span class="meta">Cormorant Garamond</span><p class="font-serif">Your name.<br>Your scent.</p><p class="note">Display, page titles and section headings</p></div>
+        <div class="panel"><span class="meta">Inter</span><p class="font-inter">Request a quote</p><p>Share your fragrance, bottle and packaging requirements.</p><p class="note">Body, navigation, actions, labels and captions</p></div>
+      </div>
+    </section>
+    <section aria-labelledby="components">
+      <h2 id="components">Interface examples</h2>
+      <div class="split">
+        <div class="panel">
+          <h3>Quotation form</h3>
+          <div class="toolbar">
+            <label for="company" style="width:100%">Company name
+              <input id="company" autocomplete="off" placeholder="Enter your company name">
+            </label>
+          </div>
+          <button type="button" class="brand-action">Request a Quote</button>
+          <button type="button" class="outline">View Services</button>
+        </div>
+        <div class="panel dark brand-dark" style="background: url('../../public/brand/patterns/ribbon.svg') right top / 15rem auto no-repeat var(--brand-black)">
+          <h3>Atelier</h3>
+          <p class="note">Quotation status</p>
+          <div class="toolbar">
+            <span class="status" style="--status:var(--color-success);--status-bg:var(--color-success-bg)">Received</span>
+            <span class="status" style="--status:var(--color-warning);--status-bg:var(--color-warning-bg)">Pending</span>
+            <span class="status" style="--status:var(--color-error);--status-bg:var(--color-error-bg)">Action required</span>
+            <span class="status" style="--status:var(--color-info);--status-bg:var(--color-info-bg)">In review</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section aria-labelledby="social">
+      <h2 id="social">Social sharing</h2>
+      <img class="share" src="../../public/brand/social/open-graph.png" width="1200" height="630" alt="Al-Faisal Perfumes crowned monogram and wordmark in gold, bordered on charcoal" style="height:auto">
+    </section>
+  </main>
+  <footer class="wrap"><a href="BRAND-GUIDELINES.md">Brand guidelines</a> · <a href="ASSET-INVENTORY.md">Asset inventory</a> · <a href="DESIGN-TOKENS.md">Design tokens</a></footer>
+</body>
+</html>

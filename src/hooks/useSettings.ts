@@ -8,7 +8,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   businessName: 'Alfaisal Perfumes',
   logo: {
     type: 'text',
-    text: 'ALFAISAL',
+    text: 'AL-FAISAL',
     imageUrl: '',
   },
   tagline: 'Your Name. Your Scent. Your Perfume Brand.',

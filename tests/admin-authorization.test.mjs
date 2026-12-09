@@ -17,5 +17,5 @@ test('admin interface requires claims and has no demo login', () => {
   assert.match(source, /claims\.admin === true/);
   assert.match(source, /onIdTokenChanged/);
   assert.doesNotMatch(source, /localStorage|demo-admin-id/);
-  assert.doesNotMatch(read('src/app/admin/login/page.tsx'), /admin123/);
+  assert.doesNotMatch(read('src/app/atelier/login/page.tsx'), /admin123/);
 });

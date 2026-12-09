@@ -14,7 +14,7 @@ export default function FragranceCard({ fragrance, onClick }: FragranceCardProps
     <button
       type="button"
       onClick={() => onClick?.(fragrance)}
-      className="group relative flex h-full w-full flex-col overflow-hidden rounded-xl border border-[var(--color-borders)] bg-white text-left transition-[border-color,box-shadow] duration-200 hover:shadow-lg hover:border-[var(--color-accent)]/50 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2"
+      className="group relative flex h-full w-full flex-col overflow-hidden brand-card border border-[var(--color-borders)] bg-white text-left transition-[border-color,box-shadow] duration-200 hover:border-[var(--color-accent)]/50"
       aria-label={`View details for ${fragrance.name}`}
     >
       {/* Image */}
@@ -34,12 +34,12 @@ export default function FragranceCard({ fragrance, onClick }: FragranceCardProps
 
       {/* Content */}
       <div className="flex w-full flex-1 flex-col gap-2 p-4 sm:p-5">
-        <h3 className="font-serif text-xl font-medium text-[var(--color-primary-text)] group-hover:text-[var(--color-accent)] transition-colors duration-150">
+        <h3 className="font-serif text-xl font-medium text-[var(--color-primary-text)] group-hover:text-[var(--color-accent-ink)] transition-colors duration-150">
           {fragrance.name}
         </h3>
 
         {/* Family badge */}
-        <span className="inline-flex w-fit rounded-md border border-[var(--color-accent)]/20 bg-[var(--color-accent)]/10 px-2.5 py-0.5 text-[11px] font-medium text-[var(--color-accent-dark)]">
+        <span className="inline-flex w-fit rounded-md border border-[var(--color-accent)]/20 bg-[var(--color-accent)]/10 px-2.5 py-0.5 text-[11px] font-medium text-[var(--color-accent-ink)]">
           {fragrance.family}
         </span>
 
@@ -49,7 +49,7 @@ export default function FragranceCard({ fragrance, onClick }: FragranceCardProps
             <span className="font-medium text-[var(--color-primary-text)]">Top notes:</span> {fragrance.notesTop}
           </p>
         )}
-        <span aria-hidden="true" className="mt-auto pt-3 text-xs font-semibold text-[var(--color-accent-dark)]">Explore fragrance <span className="ml-1">→</span></span>
+        <span aria-hidden="true" className="mt-auto pt-3 text-xs font-semibold text-[var(--color-accent-ink)]">Explore fragrance <span className="ml-1">→</span></span>
       </div>
     </button>
   );

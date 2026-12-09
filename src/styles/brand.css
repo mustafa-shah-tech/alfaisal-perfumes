@@ -1,0 +1,123 @@
+/* Primitive colors and roles that the site theme does not edit. */
+:root {
+  --brand-gold: #CBA044;
+  --brand-gold-light: #F0D794;
+  --brand-gold-deep: #A47427;
+  --brand-champagne: #E0BF70;
+  --brand-black: #14110F;
+  --brand-charcoal: #2A2520;
+  --brand-ivory: #FAF7F2;
+  --brand-sand: #EFE8DC;
+  --brand-neutral: #6B6459;
+  --brand-gold-ink: #78531F;
+  --brand-paper: #FFFFFF;
+
+  --color-bg: var(--brand-ivory);
+  --color-sf: var(--brand-sand);
+  --color-pt: #1A1A1A;
+  --color-st: var(--brand-neutral);
+  --color-ac: var(--brand-gold);
+  --color-acd: var(--brand-gold-ink);
+  --color-dbg: var(--brand-black);
+  --color-bd: #E3DACB;
+  --color-paper: var(--brand-paper);
+  --color-control-border: #867664;
+  --color-on-dark: var(--brand-ivory);
+  --color-dark-muted: #D1C9BE;
+  --color-dark-subtle: #ACA296;
+  --color-dark-border: #453D34;
+  --color-dark-surface: var(--brand-charcoal);
+  --color-on-accent: var(--brand-black);
+  --color-accent-ink: var(--color-acd);
+  --color-on-dark-accent: var(--brand-champagne);
+  --color-action-hover: color-mix(in srgb, var(--color-ac) 85%, var(--color-paper));
+  --color-success: #245A42;
+  --color-success-bg: #E7F2EA;
+  --color-warning: #735018;
+  --color-warning-bg: #FCF0D6;
+  --color-error: #842D34;
+  --color-error-bg: #FBEAEC;
+  --color-info: #2C4E6B;
+  --color-info-bg: #EAF1F8;
+  --brand-metallic: linear-gradient(145deg, var(--brand-gold-light), var(--brand-gold) 38%, var(--brand-champagne) 68%, var(--brand-gold-deep));
+  --brand-foil-shadow: linear-gradient(105deg, var(--brand-gold-ink), var(--brand-gold) 52%, var(--brand-gold-light));
+
+  --brand-heading-hero: clamp(2.625rem, 6vw, 5.25rem);
+  --brand-heading-page: clamp(2.5rem, 5vw, 4.5rem);
+  --brand-heading-section: clamp(2rem, 4vw, 3.25rem);
+  --brand-title-leading: 1.04;
+  --brand-label-spacing: .12em;
+  --brand-gutter: clamp(1rem, 4vw, 2rem);
+  --brand-section-space: clamp(3rem, 7vw, 6rem);
+  --brand-radius-control: .5rem;
+  --brand-radius-card: 1rem;
+  --brand-radius-panel: 1.5rem;
+  --brand-shadow-card: 0 1px 2px rgb(20 17 15 / 8%);
+  --brand-shadow-raised: 0 12px 32px rgb(20 17 15 / 12%);
+  --brand-duration: 180ms;
+  --brand-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+.brand-dark {
+  --color-accent-ink: var(--color-on-dark-accent);
+}
+
+.brand-action {
+  background-color: var(--color-ac);
+  color: var(--color-on-accent);
+}
+
+.brand-action:hover {
+  background-color: var(--color-action-hover);
+}
+
+.brand-page-title {
+  font-size: var(--brand-heading-page);
+  line-height: var(--brand-title-leading);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.brand-card {
+  border-radius: var(--brand-radius-card);
+  box-shadow: var(--brand-shadow-card);
+  transition: box-shadow var(--brand-duration) var(--brand-ease);
+}
+
+.brand-card:hover,
+.brand-card:focus-within {
+  box-shadow: var(--brand-shadow-raised);
+}
+
+.brand-divider {
+  display: block;
+  width: 8rem;
+  height: 1.1rem;
+  background: url('/brand/patterns/divider.svg') center / contain no-repeat;
+}
+
+.brand-texture {
+  background-image: url('/brand/patterns/ribbon.svg');
+  background-repeat: no-repeat;
+  background-position: right top;
+  background-size: 15rem auto;
+}
+
+.brand-hero-surface {
+  background: radial-gradient(ellipse at 70% 36%, #423326, var(--color-dark-surface) 48%, var(--color-dbg) 84%);
+}
+
+.brand-hero-fade {
+  background:
+    linear-gradient(0deg, var(--color-dbg), transparent 32%),
+    linear-gradient(180deg, rgb(20 17 15 / 88%), rgb(20 17 15 / 68%) 54%, rgb(20 17 15 / 38%));
+}
+
+@media (min-width: 48rem) {
+  .brand-hero-fade {
+    background:
+      linear-gradient(0deg, var(--color-dbg), transparent 27%),
+      linear-gradient(90deg, rgb(20 17 15 / 93%), rgb(20 17 15 / 78%) 48%, rgb(20 17 15 / 17%) 100%),
+      linear-gradient(180deg, rgb(20 17 15 / 58%), transparent 30%);
+  }
+}

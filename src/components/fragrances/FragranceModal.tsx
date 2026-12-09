@@ -57,7 +57,7 @@ export default function FragranceModal({ fragrance, whatsappNumber, onClose }: F
         <button
           ref={closeRef}
           onClick={onClose}
-          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 flex h-10 w-10 items-center justify-center rounded-lg bg-white/95 text-[var(--color-primary-text)] shadow-sm transition-colors hover:bg-[var(--color-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 flex h-10 w-10 items-center justify-center rounded-lg bg-white/95 text-[var(--color-primary-text)] shadow-sm transition-colors hover:bg-[var(--color-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ink)]"
           aria-label="Close modal"
         >
           <X className="w-4 h-4" />
@@ -77,7 +77,7 @@ export default function FragranceModal({ fragrance, whatsappNumber, onClose }: F
         {/* Content */}
         <div className="p-5 sm:p-6 md:p-8">
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <span className="rounded-md border border-[var(--color-accent)]/20 bg-[var(--color-accent)]/10 px-2.5 py-0.5 text-xs font-medium text-[var(--color-accent-dark)]">
+            <span className="rounded-md border border-[var(--color-accent)]/20 bg-[var(--color-accent)]/10 px-2.5 py-0.5 text-xs font-medium text-[var(--color-accent-ink)]">
               {fragrance.family}
             </span>
             <span className="rounded-md bg-[var(--color-surface)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-secondary-text)]">
@@ -97,7 +97,7 @@ export default function FragranceModal({ fragrance, whatsappNumber, onClose }: F
 
           {/* Notes Pyramid */}
           <div className="mb-8 space-y-3">
-            <h3 className="text-xs font-medium tracking-wider uppercase text-[var(--color-accent-dark)]">
+            <h3 className="text-xs font-medium tracking-wider uppercase text-[var(--color-accent-ink)]">
               Fragrance Pyramid
             </h3>
             <div className="grid gap-3 sm:grid-cols-3">
@@ -114,7 +114,7 @@ export default function FragranceModal({ fragrance, whatsappNumber, onClose }: F
                         key={note.label}
                         className="rounded-lg border border-[var(--color-borders)] bg-[var(--color-surface)]/40 p-3.5"
                       >
-                        <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-[var(--color-accent-dark)]">
+                        <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-[var(--color-accent-ink)]">
                           <Icon className="w-3.5 h-3.5" />
                           <span>{note.label}</span>
                         </div>
@@ -131,7 +131,7 @@ export default function FragranceModal({ fragrance, whatsappNumber, onClose }: F
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
               href={`/contact?fragrance=${encodeURIComponent(fragrance.name)}`}
-              className="inline-flex flex-1 min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[var(--color-accent)] px-5 py-2.5 text-xs font-medium tracking-wide uppercase text-white transition-colors hover:bg-[var(--color-accent-dark)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2"
+              className="inline-flex flex-1 min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[var(--color-accent)] px-5 py-2.5 text-xs font-medium tracking-wide uppercase text-white transition-colors hover:bg-[var(--color-accent-dark)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ink)] focus:ring-offset-2"
             >
               Request This Fragrance
             </Link>

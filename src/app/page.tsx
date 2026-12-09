@@ -284,50 +284,48 @@ export default function HomePage() {
   return (
     <PublicLayout>
       {/* ══════════ HERO SECTION ══════════ */}
-      <section className="relative min-h-[min(760px,85svh)] lg:min-h-[88vh] flex items-center justify-center overflow-hidden bg-[var(--color-dark-bg)] text-white">
+      <section className="relative min-h-[min(760px,85svh)] lg:min-h-[88vh] flex items-center justify-center overflow-hidden brand-dark bg-dark-bg text-white">
         {/* Atmosphere Background */}
-        <div className="absolute inset-0">
-          {homeContent.heroImage ? (
+        <div className="absolute inset-0 brand-hero-surface">
+          {homeContent.heroImage && (
             <Image
               src={homeContent.heroImage}
               alt=""
               fill
               priority
               sizes="100vw"
-              className="object-cover object-[42%_center] sm:object-center opacity-90"
+              className="object-cover object-[42%_center] sm:object-center"
             />
-          ) : (
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_25%,#423326_0%,#211a15_42%,#14110F_78%)]" />
           )}
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,17,15,.86)_0%,rgba(20,17,15,.62)_45%,rgba(20,17,15,.74)_75%,#14110F_100%)] md:bg-[linear-gradient(90deg,rgba(20,17,15,.88)_0%,rgba(20,17,15,.74)_38%,rgba(20,17,15,.12)_100%)]" /><div className="absolute inset-0 bg-gradient-to-t from-[#14110F] via-transparent to-[#14110F]/35" />
+          <div className="absolute inset-0 brand-hero-fade" />
         </div>
 
         {/* Hero Content */}
-        <div className="relative z-10 max-w-5xl w-full mx-auto px-6 sm:px-10 lg:px-12 text-center md:text-left pt-28 pb-20 sm:pt-36 sm:pb-28 md:max-w-7xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md border border-[var(--color-accent)]/25 bg-[var(--color-accent)]/10 mb-5 sm:mb-6">
-            <span className="text-[11px] sm:text-xs font-medium tracking-wide text-[var(--color-accent)]">
+        <div className="relative z-10 max-w-5xl w-full mx-auto px-[var(--brand-gutter)] text-center md:text-left pt-28 pb-20 sm:pt-36 sm:pb-28 md:max-w-7xl">
+          <div className="mb-5 sm:mb-6">
+            <span className="text-xs font-semibold uppercase tracking-[var(--brand-label-spacing)] text-[var(--brand-champagne)]">
               Bespoke Private Label Perfumes (EDP / EDT)
             </span>
           </div>
 
-          <h1 className="font-serif text-[clamp(2.6rem,6vw,5rem)] md:max-w-[60%] font-normal tracking-tight text-white leading-[1.02] text-balance mb-6 sm:mb-8">
+          <h1 className="font-serif text-[length:var(--brand-heading-hero)] md:max-w-[60%] font-normal tracking-tight text-white leading-[var(--brand-title-leading)] text-balance mb-6 sm:mb-8">
             {homeContent.heroTitle}
           </h1>
 
-          <p className="max-w-xl mx-auto md:mx-0 text-base sm:text-lg text-[#D1C9BE] font-normal leading-relaxed mb-8 sm:mb-10">
+          <p className="max-w-xl mx-auto md:mx-0 text-base sm:text-lg text-[var(--color-dark-muted)] font-normal leading-relaxed mb-8 sm:mb-10">
             {homeContent.heroSubtitle}
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center md:justify-start gap-3 sm:gap-4">
             <Link
               href="/contact"
-              className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center px-8 py-3 rounded-lg text-xs font-semibold tracking-wide uppercase text-[#14110F] bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] transition-colors duration-150"
+              className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center px-8 py-3 rounded-lg text-xs font-semibold tracking-wide uppercase brand-action transition-colors duration-150"
             >
               {homeContent.heroCtaText || 'Get a Free Quote'}
             </Link>
             <Link
               href={hasProcess ? '#how-it-works' : '/services'}
-              className="w-full sm:w-auto min-h-[44px] px-7 py-3 rounded-lg text-xs font-medium tracking-wide uppercase text-[#FAF7F2] border border-[#453D34] hover:bg-white/5 transition-colors duration-150 flex items-center justify-center gap-2"
+              className="w-full sm:w-auto min-h-[44px] px-7 py-3 rounded-lg text-xs font-medium tracking-wide uppercase text-[var(--color-background)] border border-[var(--color-dark-border)] hover:bg-white/5 transition-colors duration-150 flex items-center justify-center gap-2"
             >
               <span>{homeContent.heroSecondaryCtaText || 'See How It Works'}</span>
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -351,7 +349,7 @@ export default function HomePage() {
                 const IconComponent = iconsMap[item.icon] || ShieldCheck;
                 return (
                   <div key={idx} className="flex flex-col sm:flex-row items-center justify-center gap-2.5">
-                    <IconComponent className="w-5 h-5 text-[var(--color-accent)] flex-shrink-0" />
+                    <IconComponent className="w-5 h-5 text-[var(--color-accent-ink)] flex-shrink-0" />
                     <span className="text-xs sm:text-sm font-medium text-[var(--color-primary-text)]">
                       {item.text}
                     </span>
@@ -367,7 +365,7 @@ export default function HomePage() {
       {vis?.whatWeDo !== false && (
         <section className="py-14 sm:py-20 md:py-24 bg-[var(--color-background)]">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <span className="text-xs font-medium tracking-wider text-[var(--color-accent-dark)] uppercase">
+            <span className="text-xs font-medium tracking-wider text-[var(--color-accent-ink)] uppercase">
               Private Label Perfume House
             </span>
             <h2 className="mt-3 font-serif text-2xl sm:text-4xl md:text-5xl font-normal text-[var(--color-primary-text)] tracking-tight">
@@ -379,7 +377,7 @@ export default function HomePage() {
             <div className="mt-7 sm:mt-8">
               <Link
                 href="/services"
-                className="inline-flex items-center gap-1.5 min-h-[40px] text-xs font-medium uppercase tracking-wider text-[var(--color-accent-dark)] hover:text-[var(--color-accent)] transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[40px] text-xs font-medium uppercase tracking-wider text-[var(--color-accent-ink)] hover:underline transition-colors"
               >
                 <span>Learn more about our turnkey services</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -394,7 +392,7 @@ export default function HomePage() {
         <section id="how-it-works" className="scroll-mt-28 py-14 sm:py-20 md:py-24 bg-[var(--color-surface)] border-y border-[var(--color-borders)]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
-              <span className="text-xs font-medium tracking-wider text-[var(--color-accent-dark)] uppercase">
+              <span className="text-xs font-medium tracking-wider text-[var(--color-accent-ink)] uppercase">
                 Our Process
               </span>
               <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-normal text-[var(--color-primary-text)]">
@@ -410,7 +408,7 @@ export default function HomePage() {
               <div className="absolute top-7 left-12 right-12 h-px bg-[var(--color-borders)] z-0" />
               {steps.map((step, idx) => (
                 <div key={step.id || idx} className="relative z-10 flex flex-col items-center text-center">
-                  <div className="w-14 h-14 rounded-lg bg-white border border-[var(--color-borders)] flex items-center justify-center font-mono text-sm font-medium text-[var(--color-accent-dark)] shadow-sm mb-5">
+                  <div className="w-14 h-14 rounded-lg bg-white border border-[var(--color-borders)] flex items-center justify-center font-mono text-sm font-medium text-[var(--color-accent-ink)] shadow-sm mb-5">
                     {String(idx + 1).padStart(2, '0')}
                   </div>
                   <h3 className="font-serif text-lg font-medium text-[var(--color-primary-text)] mb-2">
@@ -430,7 +428,7 @@ export default function HomePage() {
                   key={step.id || idx}
                   className="bg-white p-5 rounded-xl border border-[var(--color-borders)] flex items-start gap-4 shadow-sm"
                 >
-                  <div className="w-10 h-10 rounded-lg bg-[var(--color-accent)] text-white font-mono text-xs font-medium flex items-center justify-center flex-shrink-0">
+                  <div className="w-10 h-10 rounded-lg brand-action font-mono text-xs font-medium flex items-center justify-center flex-shrink-0">
                     0{idx + 1}
                   </div>
                   <div>
@@ -453,7 +451,7 @@ export default function HomePage() {
         <section className="py-14 sm:py-20 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 sm:mb-12">
             <div>
-              <span className="text-xs font-medium tracking-wider text-[var(--color-accent-dark)] uppercase">
+              <span className="text-xs font-medium tracking-wider text-[var(--color-accent-ink)] uppercase">
                 Fragrance Library Preview
               </span>
               <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-normal text-[var(--color-primary-text)]">
@@ -462,7 +460,7 @@ export default function HomePage() {
             </div>
             <Link
               href="/fragrances"
-              className="mt-4 md:mt-0 text-xs font-medium uppercase tracking-wider text-[var(--color-accent-dark)] hover:text-[var(--color-accent)] inline-flex items-center gap-1 transition-colors"
+              className="mt-4 md:mt-0 text-xs font-medium uppercase tracking-wider text-[var(--color-accent-ink)] hover:underline inline-flex items-center gap-1 transition-colors"
             >
               <span>Explore full collection</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -483,10 +481,10 @@ export default function HomePage() {
 
       {/* ══════════ WHY CHOOSE ALFAISAL ══════════ */}
       {vis?.whyChoose !== false && homeContent.whyChooseItems && (
-        <section className="py-14 sm:py-20 md:py-24 bg-[var(--color-dark-bg)] text-white">
+        <section className="py-14 sm:py-20 md:py-24 brand-dark bg-[var(--color-dark-bg)] text-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-              <span className="text-xs font-medium tracking-wider text-[var(--color-accent)] uppercase">
+              <span className="text-xs font-medium tracking-wider text-[var(--color-accent-ink)] uppercase">
                 The Alfaisal Difference
               </span>
               <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-normal text-white">
@@ -500,13 +498,13 @@ export default function HomePage() {
                   key={idx}
                   className="bg-[#1C1815] border border-[#2D2722] rounded-xl p-6 hover:border-[var(--color-accent)]/40 transition-colors"
                 >
-                  <span className="font-mono text-xs font-medium text-[var(--color-accent)] block mb-4">
+                  <span className="font-mono text-xs font-medium text-[var(--color-accent-ink)] block mb-4">
                     {item.icon}
                   </span>
                   <h3 className="font-serif text-lg font-medium text-white mb-2">
                     {item.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#A0988D] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[var(--color-dark-subtle)] leading-relaxed">
                     {item.description}
                   </p>
                 </div>
@@ -520,7 +518,7 @@ export default function HomePage() {
       {vis?.portfolio !== false && portfolio.length > 0 && (
         <section className="py-14 sm:py-20 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-            <span className="text-xs font-medium tracking-wider text-[var(--color-accent-dark)] uppercase">
+            <span className="text-xs font-medium tracking-wider text-[var(--color-accent-ink)] uppercase">
               Client Portfolio
             </span>
             <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-normal text-[var(--color-primary-text)]">
@@ -558,7 +556,7 @@ export default function HomePage() {
           <div className="text-center">
             <Link
               href="/portfolio"
-              className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[var(--color-accent-dark)] hover:text-[var(--color-accent)] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[var(--color-accent-ink)] hover:underline transition-colors"
             >
               <span>View all private-label case studies</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -572,7 +570,7 @@ export default function HomePage() {
         <section className="py-14 sm:py-20 md:py-24 bg-[var(--color-surface)]/70 border-t border-[var(--color-borders)]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-              <span className="text-xs font-medium tracking-wider text-[var(--color-accent-dark)] uppercase">
+              <span className="text-xs font-medium tracking-wider text-[var(--color-accent-ink)] uppercase">
                 Reputation & Trust
               </span>
               <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-normal text-[var(--color-primary-text)]">
@@ -593,7 +591,7 @@ export default function HomePage() {
                     <p className="font-serif font-medium text-[var(--color-primary-text)] text-base">
                       {t.name}
                     </p>
-                    <p className="text-xs text-[var(--color-accent-dark)] font-medium mt-0.5">
+                    <p className="text-xs text-[var(--color-accent-ink)] font-medium mt-0.5">
                       {t.role} • {t.company}
                     </p>
                   </div>
@@ -606,18 +604,18 @@ export default function HomePage() {
 
       {/* ══════════ FINAL CTA BAND ══════════ */}
       {vis?.cta !== false && (
-        <section className="py-14 sm:py-20 md:py-24 bg-[var(--color-dark-bg)] text-white text-center relative overflow-hidden">
+        <section className="py-[var(--brand-section-space)] brand-dark brand-texture bg-[var(--color-dark-bg)] text-white text-center relative overflow-hidden">
           <div className="relative z-10 max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
             <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-white tracking-tight leading-tight text-balance">
               {homeContent.ctaTitle}
             </h2>
-            <p className="text-sm sm:text-base text-[#D1C9BE] leading-relaxed font-normal">
+            <p className="text-sm sm:text-base text-[var(--color-dark-muted)] leading-relaxed font-normal">
               {homeContent.ctaText}
             </p>
             <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link
                 href="/contact"
-                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-7 py-3 rounded-lg text-xs font-medium tracking-wide uppercase text-white bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] transition-colors duration-150"
+                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-7 py-3 rounded-lg text-xs font-medium tracking-wide uppercase brand-action transition-colors duration-150"
               >
                 Request a Free Quote
               </Link>

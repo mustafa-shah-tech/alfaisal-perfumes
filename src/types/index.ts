@@ -51,8 +51,8 @@ export const DEFAULT_THEME: ThemeColors = {
   surface: '#EFE8DC',
   primaryText: '#1A1A1A',
   secondaryText: '#6B6459',
-  accent: '#B08D57',
-  accentDark: '#8F6F3E',
+  accent: '#CBA044',
+  accentDark: '#78531F',
   darkBg: '#14110F',
   borders: '#E3DACB',
 };

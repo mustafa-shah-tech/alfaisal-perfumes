@@ -75,11 +75,28 @@ export const metadata: Metadata = {
     "white label fragrances",
     "Alfaisal Perfumes",
   ],
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/brand/icons/favicon.svg", type: "image/svg+xml", sizes: "any" },
+    ],
+    apple: [{ url: "/brand/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
   openGraph: {
     title: "Alfaisal Perfumes — Custom Private Label Perfumes",
     description:
       "Premium custom private label perfume manufacturing. Your brand, our craft.",
     type: "website",
+    images: [{
+      url: "/brand/social/open-graph.png",
+      width: 1200,
+      height: 630,
+      alt: "Gold Al-Faisal Perfumes monogram and wordmark on charcoal",
+    }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [{ url: "/brand/social/open-graph.png", alt: "Al-Faisal Perfumes" }],
   },
 };
 

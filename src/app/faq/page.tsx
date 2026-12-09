@@ -118,13 +118,13 @@ export default function FAQPage() {
       <div className="py-10 sm:py-12 md:py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-16">
-          <span className="text-xs font-semibold tracking-[0.25em] text-[var(--color-accent)] uppercase">
+          <span className="text-xs font-semibold tracking-[0.25em] text-[var(--color-accent-ink)] uppercase">
             Everything You Need To Know
           </span>
-          <h1 className="mt-3 font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-[var(--color-primary-text)] tracking-tight">
+          <h1 className="mt-3 brand-page-title font-serif text-primary-text tracking-tight">
             Frequently Asked Questions
           </h1>
-          <div className="w-16 h-0.5 bg-[var(--color-accent)] mx-auto mt-6 mb-6" />
+          <span aria-hidden="true" className="brand-divider mx-auto mt-6 mb-6" />
           <p className="text-sm sm:text-base text-[var(--color-secondary-text)] leading-relaxed">
             Transparent answers regarding minimum order quantities, production timelines, fragrance formulation, and custom bottle packaging.
           </p>
@@ -142,15 +142,15 @@ export default function FAQPage() {
                 <button
                   type="button"
                   onClick={() => toggleFAQ(faq.id)}
-                  className="w-full px-4 py-4 sm:px-6 sm:py-5 min-h-[44px] text-left flex items-center justify-between gap-4 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-inset"
+                  className="w-full px-4 py-4 sm:px-6 sm:py-5 min-h-[44px] text-left flex items-center justify-between gap-4 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ink)] focus:ring-inset"
                   aria-expanded={isOpen}
                 >
                   <span className="font-serif text-lg sm:text-xl font-semibold text-[var(--color-primary-text)]">
                     {faq.question}
                   </span>
                   <div
-                    className={`w-7 h-7 rounded-full bg-[var(--color-surface)] flex items-center justify-center flex-shrink-0 text-[var(--color-accent-dark)] transition-transform duration-300 ${
-                      isOpen ? 'rotate-180 bg-[var(--color-accent)] text-white' : ''
+                    className={`w-7 h-7 rounded-full bg-[var(--color-surface)] flex items-center justify-center flex-shrink-0 text-[var(--color-accent-ink)] transition-transform duration-300 ${
+                      isOpen ? 'rotate-180 brand-action' : ''
                     }`}
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -180,7 +180,7 @@ export default function FAQPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               href="/contact"
-              className="px-8 py-3 rounded-full text-xs font-semibold tracking-wider uppercase text-white bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] transition-colors shadow-sm"
+              className="px-8 py-3 rounded-full text-xs font-semibold tracking-wider uppercase brand-action transition-colors shadow-sm"
             >
               Send Us a Message
             </Link>

@@ -3,6 +3,7 @@
    ============================================================ */
 
 @import "tailwindcss";
+@import "./brand.css";
 
 /* ---- Tailwind v4 Theme ---- */
 @theme inline {
@@ -15,6 +16,9 @@
   --color-accent-dark: var(--color-acd);
   --color-dark-bg: var(--color-dbg);
   --color-borders: var(--color-bd);
+  --radius-brand-control: var(--brand-radius-control);
+  --radius-brand-card: var(--brand-radius-card);
+  --radius-brand-panel: var(--brand-radius-panel);
 
   /* Font families */
   --font-serif: var(--font-cormorant), "Georgia", "Times New Roman", serif;
@@ -73,16 +77,16 @@
   --animate-skeleton: skeleton 1.5s ease-in-out infinite;
 }
 
-/* ---- CSS Custom Properties ---- */
+/* Keep the named colors available during SSR and after an Atelier override. */
 :root {
-  --color-bg: #FAF7F2;
-  --color-sf: #EFE8DC;
-  --color-pt: #1A1A1A;
-  --color-st: #6B6459;
-  --color-ac: #B08D57;
-  --color-acd: #8F6F3E;
-  --color-dbg: #14110F;
-  --color-bd: #E3DACB;
+  --color-background: var(--color-bg);
+  --color-surface: var(--color-sf);
+  --color-primary-text: var(--color-pt);
+  --color-secondary-text: var(--color-st);
+  --color-accent: var(--color-ac);
+  --color-accent-dark: var(--color-acd);
+  --color-dark-bg: var(--color-dbg);
+  --color-borders: var(--color-bd);
 }
 
 /* ---- Base ---- */
@@ -119,12 +123,12 @@ body {
 /* ---- Selection ---- */
 ::selection {
   background-color: var(--color-ac);
-  color: #ffffff;
+  color: var(--color-on-accent);
 }
 
 ::-moz-selection {
   background-color: var(--color-ac);
-  color: #ffffff;
+  color: var(--color-on-accent);
 }
 
 /* ---- Scrollbar ---- */
@@ -154,7 +158,7 @@ body {
 
 /* ---- Focus Styles ---- */
 :focus-visible {
-  outline: 2px solid var(--color-ac);
+  outline: 2px solid var(--color-accent-ink);
   outline-offset: 2px;
 }
 

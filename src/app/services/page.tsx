@@ -77,13 +77,13 @@ export default function ServicesPage() {
       <div className="py-10 sm:py-12 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16 md:mb-24">
-          <span className="text-xs font-semibold tracking-[0.25em] text-[var(--color-accent)] uppercase">
+          <span className="text-xs font-semibold tracking-[0.25em] text-[var(--color-accent-ink)] uppercase">
             Private Label Perfume Services
           </span>
-          <h1 className="mt-3 font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-[var(--color-primary-text)] tracking-tight">
+          <h1 className="mt-3 brand-page-title font-serif text-primary-text tracking-tight">
             {content.title}
           </h1>
-          <div className="w-16 h-0.5 bg-[var(--color-accent)] mx-auto mt-6 mb-6" />
+          <span aria-hidden="true" className="brand-divider mx-auto mt-6 mb-6" />
           <p className="text-sm sm:text-base md:text-lg text-[var(--color-secondary-text)] leading-relaxed">
             {content.intro}
           </p>
@@ -115,7 +115,7 @@ export default function ServicesPage() {
 
                 {/* Text */}
                 <div className="w-full lg:w-1/2 space-y-4">
-                  <span className="text-xs font-bold tracking-widest text-[var(--color-accent)] uppercase">
+                  <span className="text-xs font-bold tracking-widest text-[var(--color-accent-ink)] uppercase">
                     Stage 0{idx + 1}
                   </span>
                   <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[var(--color-primary-text)]">
@@ -127,7 +127,7 @@ export default function ServicesPage() {
                   <div className="pt-2">
                     <Link
                       href="/contact"
-                      className="inline-flex items-center text-sm font-semibold text-[var(--color-accent-dark)] hover:text-[var(--color-accent)] transition-colors group"
+                      className="inline-flex items-center text-sm font-semibold text-[var(--color-accent-ink)] hover:underline transition-colors group"
                     >
                       Inquire about this capability
                       <svg
@@ -149,7 +149,7 @@ export default function ServicesPage() {
         {/* What's Included Card Grid */}
         <div className="bg-[var(--color-surface)]/60 rounded-2xl sm:rounded-3xl border border-[var(--color-borders)] p-6 sm:p-10 md:p-16 mb-16 sm:mb-24">
           <div className="max-w-3xl mb-12">
-            <span className="text-xs font-semibold tracking-widest text-[var(--color-accent)] uppercase">
+            <span className="text-xs font-semibold tracking-widest text-[var(--color-accent-ink)] uppercase">
               Full Turnkey Solution
             </span>
             <h2 className="mt-2 font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-[var(--color-primary-text)]">
@@ -166,7 +166,7 @@ export default function ServicesPage() {
                 key={index}
                 className="bg-white/80 backdrop-blur-sm rounded-xl p-5 border border-[var(--color-borders)] flex items-start gap-4 hover:shadow-sm transition-shadow"
               >
-                <div className="h-6 w-6 rounded-full bg-[var(--color-accent)]/15 text-[var(--color-accent-dark)] flex items-center justify-center flex-shrink-0 mt-0.5">
+                <div className="h-6 w-6 rounded-full bg-[var(--color-accent)]/15 text-[var(--color-accent-ink)] flex items-center justify-center flex-shrink-0 mt-0.5">
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                   </svg>
@@ -180,25 +180,25 @@ export default function ServicesPage() {
         </div>
 
         {/* CTA Banner */}
-        <div className="rounded-3xl bg-[var(--color-dark-bg)] text-white p-10 sm:p-14 md:p-16 text-center relative overflow-hidden">
+        <div className="rounded-3xl brand-dark brand-texture bg-[var(--color-dark-bg)] text-white p-10 sm:p-14 md:p-16 text-center relative overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(#B08D57_1px,transparent_1px)] [background-size:24px_24px] opacity-10 pointer-events-none" />
           <div className="relative z-10 max-w-2xl mx-auto space-y-6">
             <h2 className="font-serif text-3xl sm:text-4xl font-bold text-white tracking-tight">
               {content.ctaText}
             </h2>
-            <p className="text-sm sm:text-base text-[#D1C9BE] leading-relaxed">
+            <p className="text-sm sm:text-base text-[var(--color-dark-muted)] leading-relaxed">
               {content.ctaDescription}
             </p>
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 href="/contact"
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full text-xs font-semibold tracking-wider uppercase text-white bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] shadow-md transition-all duration-300"
+                className="w-full sm:w-auto px-8 py-3.5 rounded-full text-xs font-semibold tracking-wider uppercase brand-action shadow-md transition-all duration-300"
               >
                 Request Custom Quote
               </Link>
               <Link
                 href="/fragrances"
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full text-xs font-semibold tracking-wider uppercase text-white border border-[#6B6459] hover:bg-white/10 transition-colors"
+                className="w-full sm:w-auto px-8 py-3.5 rounded-full text-xs font-semibold tracking-wider uppercase text-white border border-[var(--color-secondary-text)] hover:bg-white/10 transition-colors"
               >
                 Explore Fragrance Library
               </Link>

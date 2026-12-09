@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ADMIN_NAV_LINKS } from '@/lib/constants';
+import BrandSignature from '@/components/layout/BrandSignature';
 
 interface AdminSidebarProps {
   isOpen: boolean;
@@ -25,24 +26,19 @@ export default function AdminSidebar({ isOpen, onClose, unreadInquiriesCount = 0
 
       {/* Sidebar aside */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-64 bg-[#14110F] text-[#FAF7F2] border-r border-[#2A2520] flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+        className={`brand-dark fixed top-0 bottom-0 left-0 z-50 w-64 bg-[var(--color-dark-bg)] text-[var(--color-on-dark)] border-r border-[var(--color-dark-border)] flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Logo / Brand Header */}
-        <div className="p-6 border-b border-[#2A2520] flex items-center justify-between">
-          <Link href="/atelier" className="flex flex-col">
-            <span className="font-serif text-xl font-bold tracking-[0.2em] text-[#FAF7F2]">
-              ALFAISAL
-            </span>
-            <span className="text-[9px] tracking-[0.3em] text-[#B08D57] uppercase font-semibold">
-              ADMIN CONTROL PANEL
-            </span>
+        <div className="p-6 border-b border-[var(--color-dark-border)] flex items-center justify-between">
+          <Link href="/atelier" aria-label="Atelier dashboard" onClick={onClose} className="min-w-0 rounded-brand-control">
+            <BrandSignature tone="dark" />
           </Link>
           <button
             type="button"
             onClick={onClose}
-            className="lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#6B6459] hover:text-white hover:bg-[#201C19]"
+            className="lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[var(--color-dark-subtle)] hover:text-white hover:bg-[var(--color-dark-surface)]"
             aria-label="Close admin sidebar"
           >
             ✕
@@ -59,11 +55,12 @@ export default function AdminSidebar({ isOpen, onClose, unreadInquiriesCount = 0
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive ? "page" : undefined}
                 onClick={onClose}
                 className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium tracking-wide transition-colors ${
                   isActive
-                    ? 'bg-[#B08D57] text-white font-semibold'
-                    : 'text-[#A0988D] hover:bg-[#201C19] hover:text-[#FAF7F2]'
+                    ? 'brand-action font-semibold'
+                    : 'text-[var(--color-dark-subtle)] hover:bg-[var(--color-dark-surface)] hover:text-[var(--color-on-dark)]'
                 }`}
               >
                 <span>{item.label}</span>
@@ -78,12 +75,12 @@ export default function AdminSidebar({ isOpen, onClose, unreadInquiriesCount = 0
         </nav>
 
         {/* Footer / Return to public website */}
-        <div className="p-4 border-t border-[#2A2520]">
+        <div className="p-4 border-t border-[var(--color-dark-border)]">
           <Link
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider text-[#D1C9BE] bg-[#201C19] hover:bg-[#2A2520] transition-colors"
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider text-[var(--color-dark-muted)] bg-[var(--color-dark-surface)] hover:bg-[var(--color-dark-border)] transition-colors"
           >
             <span>View Live Site</span>
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -133,13 +133,13 @@ function ContactFormContent() {
     <div className="py-10 sm:py-12 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Page Title */}
       <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
-        <span className="text-xs font-semibold tracking-[0.25em] text-[var(--color-accent)] uppercase">
+        <span className="text-xs font-semibold tracking-[0.25em] text-[var(--color-accent-ink)] uppercase">
           Private Label Consultation
         </span>
-        <h1 className="mt-3 font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-[var(--color-primary-text)] tracking-tight">
+        <h1 className="mt-3 brand-page-title font-serif text-primary-text tracking-tight">
           Request a Quote & Scent Consultation
         </h1>
-        <div className="w-16 h-0.5 bg-[var(--color-accent)] mx-auto mt-6 mb-6" />
+        <span aria-hidden="true" className="brand-divider mx-auto mt-6 mb-6" />
         <p className="text-sm sm:text-base text-[var(--color-secondary-text)] leading-relaxed">
           Tell us about your brand vision, intended bottle style, and target fragrances. We will prepare an itemized private-label proposal and schedule your discovery sample kit.
         </p>
@@ -150,7 +150,7 @@ function ContactFormContent() {
         <div className="lg:col-span-7 bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-10 border border-[var(--color-borders)] shadow-sm">
           {submitted ? (
             <div className="text-center py-12 space-y-6">
-              <div className="w-16 h-16 rounded-full bg-[var(--color-accent)]/15 text-[var(--color-accent)] mx-auto flex items-center justify-center">
+              <div className="w-16 h-16 rounded-full bg-[var(--color-accent)]/15 text-[var(--color-accent-ink)] mx-auto flex items-center justify-center">
                 <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                 </svg>
@@ -188,7 +188,7 @@ function ContactFormContent() {
                     setMessage('');
                     setSelectedFragrances([]);
                   }}
-                  className="text-xs font-semibold text-[var(--color-accent-dark)] hover:underline"
+                  className="text-xs font-semibold text-[var(--color-accent-ink)] hover:underline"
                 >
                   Submit another inquiry
                 </button>
@@ -197,7 +197,7 @@ function ContactFormContent() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
               {errorMessage && (
-                <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
+                <div role="alert" className="p-4 rounded-brand-card bg-[var(--color-error-bg)] text-xs text-[var(--color-error)]">
                   {errorMessage}
                 </div>
               )}
@@ -217,29 +217,33 @@ function ContactFormContent() {
               {/* Name & Business */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-xs font-semibold text-[var(--color-primary-text)] mb-2 uppercase tracking-wider">
+                  <label htmlFor="quote-name" className="block text-xs font-semibold text-[var(--color-primary-text)] mb-2 uppercase tracking-wider">
                     Full Name <span className="text-red-500">*</span>
                   </label>
                   <input
+                    id="quote-name"
                     type="text"
+                    autoComplete="name"
                     required
                     placeholder="e.g. Tariq Khan"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-[var(--color-borders)] text-sm text-[var(--color-primary-text)] placeholder-[var(--color-secondary-text)]/50 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
+                    className="w-full px-4 py-3 rounded-xl border border-[var(--color-control-border)] text-sm text-[var(--color-primary-text)] placeholder:text-secondary-text focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ink)]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[var(--color-primary-text)] mb-2 uppercase tracking-wider">
+                  <label htmlFor="quote-business" className="block text-xs font-semibold text-[var(--color-primary-text)] mb-2 uppercase tracking-wider">
                     Brand / Business Name
                   </label>
                   <input
+                    id="quote-business"
                     type="text"
+                    autoComplete="organization"
                     placeholder="e.g. Royal Scents Boutique"
                     value={businessName}
                     onChange={(e) => setBusinessName(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-[var(--color-borders)] text-sm text-[var(--color-primary-text)] placeholder-[var(--color-secondary-text)]/50 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
+                    className="w-full px-4 py-3 rounded-xl border border-[var(--color-control-border)] text-sm text-[var(--color-primary-text)] placeholder:text-secondary-text focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ink)]"
                   />
                 </div>
               </div>
@@ -247,43 +251,48 @@ function ContactFormContent() {
               {/* Phone & Email */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-xs font-semibold text-[var(--color-primary-text)] mb-2 uppercase tracking-wider">
+                  <label htmlFor="quote-phone" className="block text-xs font-semibold text-[var(--color-primary-text)] mb-2 uppercase tracking-wider">
                     Phone / WhatsApp <span className="text-red-500">*</span>
                   </label>
                   <input
+                    id="quote-phone"
                     type="tel"
+                    autoComplete="tel"
                     required
                     placeholder="e.g. +92 300 1234567"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-[var(--color-borders)] text-sm text-[var(--color-primary-text)] placeholder-[var(--color-secondary-text)]/50 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
+                    className="w-full px-4 py-3 rounded-xl border border-[var(--color-control-border)] text-sm text-[var(--color-primary-text)] placeholder:text-secondary-text focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ink)]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[var(--color-primary-text)] mb-2 uppercase tracking-wider">
+                  <label htmlFor="quote-email" className="block text-xs font-semibold text-[var(--color-primary-text)] mb-2 uppercase tracking-wider">
                     Email Address <span className="text-red-500">*</span>
                   </label>
                   <input
+                    id="quote-email"
                     type="email"
+                    autoComplete="email"
                     required
                     placeholder="e.g. brand@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-[var(--color-borders)] text-sm text-[var(--color-primary-text)] placeholder-[var(--color-secondary-text)]/50 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
+                    className="w-full px-4 py-3 rounded-xl border border-[var(--color-control-border)] text-sm text-[var(--color-primary-text)] placeholder:text-secondary-text focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ink)]"
                   />
                 </div>
               </div>
 
               {/* Estimated Quantity */}
               <div>
-                <label className="block text-xs font-semibold text-[var(--color-primary-text)] mb-2 uppercase tracking-wider">
+                <label htmlFor="quote-quantity" className="block text-xs font-semibold text-[var(--color-primary-text)] mb-2 uppercase tracking-wider">
                   Estimated Batch Quantity (Bottles)
                 </label>
                 <select
+                  id="quote-quantity"
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-[var(--color-borders)] text-sm text-[var(--color-primary-text)] bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
+                  className="w-full px-4 py-3 rounded-xl border border-[var(--color-control-border)] text-sm text-[var(--color-primary-text)] bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ink)]"
                 >
                   {QUANTITY_RANGES.map((range) => (
                     <option key={range} value={range}>
@@ -297,10 +306,10 @@ function ContactFormContent() {
               </div>
 
               {/* Fragrances Selection (Multi-select) */}
-              <div>
-                <label className="block text-xs font-semibold text-[var(--color-primary-text)] mb-2 uppercase tracking-wider">
+              <fieldset className="min-w-0">
+                <legend className="block text-xs font-semibold text-[var(--color-primary-text)] mb-2 uppercase tracking-wider">
                   Fragrances of Interest (Optional)
-                </label>
+                </legend>
                 <div className="max-h-48 overflow-y-auto p-3 rounded-xl border border-[var(--color-borders)] bg-[var(--color-background)]/50 grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {fragranceList.length > 0 ? (
                     fragranceList.map((frag) => {
@@ -318,10 +327,10 @@ function ContactFormContent() {
                             type="checkbox"
                             checked={isChecked}
                             onChange={() => handleFragranceToggle(frag.name)}
-                            className="rounded border-[var(--color-borders)] text-[var(--color-accent)] focus:ring-[var(--color-accent)]"
+                            className="accent-[var(--color-accent-ink)]"
                           />
                           <span className="truncate">{frag.name}</span>
-                          <span className="text-[10px] text-[var(--color-secondary-text)]/70 ml-auto">
+                          <span className="text-[10px] text-secondary-text ml-auto">
                             ({frag.gender})
                           </span>
                         </label>
@@ -333,19 +342,20 @@ function ContactFormContent() {
                     </p>
                   )}
                 </div>
-              </div>
+              </fieldset>
 
               {/* Message */}
               <div>
-                <label className="block text-xs font-semibold text-[var(--color-primary-text)] mb-2 uppercase tracking-wider">
+                <label htmlFor="quote-notes" className="block text-xs font-semibold text-[var(--color-primary-text)] mb-2 uppercase tracking-wider">
                   Your Vision, Bottle Preference & Special Notes
                 </label>
                 <textarea
+                  id="quote-notes"
                   rows={4}
                   placeholder="Share details about your brand idea, target audience, preferred bottle styles, or any reference scents..."
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-[var(--color-borders)] text-sm text-[var(--color-primary-text)] placeholder-[var(--color-secondary-text)]/50 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
+                  className="w-full px-4 py-3 rounded-xl border border-[var(--color-control-border)] text-sm text-[var(--color-primary-text)] placeholder:text-secondary-text focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ink)]"
                 />
               </div>
 
@@ -353,7 +363,7 @@ function ContactFormContent() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-4 rounded-xl text-xs font-semibold uppercase tracking-widest text-white bg-[var(--color-accent)] hover:bg-[var(--color-accent-dark)] shadow-md hover:shadow-lg disabled:opacity-50 transition-all duration-300"
+                className="w-full py-4 rounded-xl text-xs font-semibold uppercase tracking-widest brand-action shadow-md hover:shadow-lg disabled:opacity-50 transition-all duration-300"
               >
                 {submitting ? 'Submitting Consultation Request...' : 'Send Consultation Request'}
               </button>
@@ -375,7 +385,7 @@ function ContactFormContent() {
               {/* Address */}
               {settings.address && (
                 <div className="flex items-start gap-3.5">
-                  <div className="w-9 h-9 rounded-full bg-white text-[var(--color-accent)] flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
+                  <div className="w-9 h-9 rounded-full bg-white text-[var(--color-accent-ink)] flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -408,7 +418,7 @@ function ContactFormContent() {
                       href={whatsappDirectUrl || `https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm font-medium text-[var(--color-accent-dark)] hover:underline"
+                      className="text-sm font-medium text-[var(--color-accent-ink)] hover:underline"
                     >
                       +{settings.whatsapp.replace(/[^0-9]/g, '')}
                     </a>
@@ -419,7 +429,7 @@ function ContactFormContent() {
               {/* Email */}
               {settings.email && (
                 <div className="flex items-start gap-3.5">
-                  <div className="w-9 h-9 rounded-full bg-white text-[var(--color-accent)] flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
+                  <div className="w-9 h-9 rounded-full bg-white text-[var(--color-accent-ink)] flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
@@ -430,7 +440,7 @@ function ContactFormContent() {
                     </span>
                     <a
                       href={`mailto:${settings.email}`}
-                      className="text-sm font-medium text-[var(--color-accent-dark)] hover:underline"
+                      className="text-sm font-medium text-[var(--color-accent-ink)] hover:underline"
                     >
                       {settings.email}
                     </a>
@@ -441,7 +451,7 @@ function ContactFormContent() {
               {/* Phone */}
               {settings.phone && (
                 <div className="flex items-start gap-3.5">
-                  <div className="w-9 h-9 rounded-full bg-white text-[var(--color-accent)] flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
+                  <div className="w-9 h-9 rounded-full bg-white text-[var(--color-accent-ink)] flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                     </svg>
@@ -452,7 +462,7 @@ function ContactFormContent() {
                     </span>
                     <a
                       href={`tel:${settings.phone}`}
-                      className="text-sm font-medium text-[var(--color-accent-dark)] hover:underline"
+                      className="text-sm font-medium text-[var(--color-accent-ink)] hover:underline"
                     >
                       {settings.phone}
                     </a>
@@ -468,7 +478,7 @@ function ContactFormContent() {
               Geographic Presence
             </span>
             <div className="relative aspect-[16/9] rounded-2xl bg-[var(--color-surface)] border border-[var(--color-borders)] flex flex-col items-center justify-center p-6 text-center">
-              <svg className="w-8 h-8 text-[var(--color-accent)] mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="w-8 h-8 text-[var(--color-accent-ink)] mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
               </svg>
               <p className="font-serif text-base font-bold text-[var(--color-primary-text)]">

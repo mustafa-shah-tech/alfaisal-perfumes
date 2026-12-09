@@ -25,13 +25,13 @@ type ButtonProps = ButtonBaseProps &
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent text-white hover:bg-accent-dark focus-visible:ring-accent/50 shadow-sm",
+    "brand-action focus-visible:ring-[var(--color-accent-ink)] shadow-sm",
   secondary:
-    "border-2 border-accent text-accent hover:bg-accent hover:text-white focus-visible:ring-accent/50",
+    "border-2 border-[var(--color-accent-ink)] text-[var(--color-accent-ink)] hover:bg-accent hover:text-[var(--color-on-accent)] focus-visible:ring-[var(--color-accent-ink)]",
   dark:
-    "bg-dark-bg text-white hover:bg-[#2A2520] focus-visible:ring-dark-bg/50 shadow-sm",
+    "bg-dark-bg text-white hover:bg-[var(--color-dark-surface)] focus-visible:ring-dark-bg/50 shadow-sm",
   ghost:
-    "text-secondary-text hover:text-primary-text hover:bg-surface focus-visible:ring-accent/50",
+    "text-secondary-text hover:text-primary-text hover:bg-surface focus-visible:ring-[var(--color-accent-ink)]",
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
@@ -56,7 +56,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseClasses = cn(
-      "inline-flex items-center justify-center font-sans font-medium rounded-lg",
+      "inline-flex items-center justify-center font-sans font-medium rounded-brand-control",
       "transition-colors duration-150 ease-in-out",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
       "disabled:opacity-50 disabled:pointer-events-none",

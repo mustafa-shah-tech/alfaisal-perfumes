@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
+import BrandSignature from './BrandSignature';
 import { SiteSettings } from '@/types';
 import { NAV_LINKS } from '@/lib/constants';
 
@@ -11,41 +11,22 @@ interface FooterProps {
 
 export default function Footer({ settings }: FooterProps) {
   const currentYear = new Date().getFullYear();
-  const logoConfig = settings.logo || { type: 'text', text: 'ALFAISAL' };
 
   return (
-    <footer className="bg-[var(--color-dark-bg)] text-[#D1C9BE] border-t border-[#2A2520] pt-12 sm:pt-16 pb-10 sm:pb-12 mt-auto">
+    <footer className="brand-dark bg-[var(--color-dark-bg)] text-[var(--color-dark-muted)] border-t border-[var(--color-dark-border)] pt-12 sm:pt-16 pb-10 sm:pb-12 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 lg:gap-12 pb-10 sm:pb-14 border-b border-[#2A2520]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 lg:gap-12 pb-10 sm:pb-14 border-b border-[var(--color-dark-border)]">
           {/* Brand Info */}
           <div className="space-y-4">
-            <Link href="/" className="inline-block group">
-              {logoConfig.type === 'image' && logoConfig.imageUrl ? (
-                <div className="relative h-10 w-40">
-                  <Image
-                    src={logoConfig.imageUrl}
-                    alt={settings.businessName || 'Alfaisal Perfumes'}
-                    fill
-                    className="object-contain brightness-0 invert"
-                  />
-                </div>
-              ) : (
-                <div className="flex flex-col leading-none">
-                  <span className="font-serif text-2xl font-bold tracking-[0.2em] text-[#FAF7F2] group-hover:text-[var(--color-accent)] transition-colors">
-                    {logoConfig.text || 'ALFAISAL'}
-                  </span>
-                  <span className="font-sans text-[10px] tracking-[0.35em] text-[var(--color-accent)] uppercase mt-0.5">
-                    PERFUMES
-                  </span>
-                </div>
-              )}
+            <Link href="/" className="inline-block rounded-brand-control text-[var(--color-on-dark)]">
+              <BrandSignature settings={settings} tone="dark" />
             </Link>
-            <p className="text-sm text-[#A0988D] leading-relaxed max-w-sm">
+            <p className="text-sm text-[var(--color-dark-subtle)] leading-relaxed max-w-sm">
               {settings.subHeadline ||
                 'Custom-branded spray perfumes (EDP / EDT) crafted for visionary businesses, boutiques, and entrepreneurs.'}
             </p>
-            <div className="pt-2 text-xs text-[#827A70] flex items-center gap-1.5">
-              <svg className="w-4 h-4 text-[var(--color-accent)] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div className="pt-2 text-xs text-[var(--color-dark-subtle)] flex items-center gap-1.5">
+              <svg className="w-4 h-4 text-[var(--color-accent-ink)] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
@@ -55,7 +36,7 @@ export default function Footer({ settings }: FooterProps) {
 
           {/* Quick Links */}
           <div>
-            <h4 className="font-serif text-base font-semibold tracking-wider text-[#FAF7F2] uppercase mb-4">
+            <h4 className="font-serif text-base font-semibold tracking-wider text-[var(--color-on-dark)] uppercase mb-4">
               Explore
             </h4>
             <ul className="space-y-2.5 text-sm">
@@ -63,7 +44,7 @@ export default function Footer({ settings }: FooterProps) {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-[#A0988D] hover:text-[var(--color-accent)] transition-colors duration-200"
+                    className="text-[var(--color-dark-subtle)] hover:text-[var(--color-accent-ink)] transition-colors duration-200"
                   >
                     {link.label}
                   </Link>
@@ -74,32 +55,32 @@ export default function Footer({ settings }: FooterProps) {
 
           {/* Private Label Offerings */}
           <div>
-            <h4 className="font-serif text-base font-semibold tracking-wider text-[#FAF7F2] uppercase mb-4">
+            <h4 className="font-serif text-base font-semibold tracking-wider text-[var(--color-on-dark)] uppercase mb-4">
               Solutions
             </h4>
-            <ul className="space-y-2.5 text-sm text-[#A0988D]">
+            <ul className="space-y-2.5 text-sm text-[var(--color-dark-subtle)]">
               <li>
-                <Link href="/services" className="hover:text-[var(--color-accent)] transition-colors">
+                <Link href="/services" className="hover:text-[var(--color-accent-ink)] transition-colors">
                   Private Label EDP / EDT
                 </Link>
               </li>
               <li>
-                <Link href="/fragrances" className="hover:text-[var(--color-accent)] transition-colors">
+                <Link href="/fragrances" className="hover:text-[var(--color-accent-ink)] transition-colors">
                   Fragrance Selection Library
                 </Link>
               </li>
               <li>
-                <Link href="/packaging" className="hover:text-[var(--color-accent)] transition-colors">
+                <Link href="/packaging" className="hover:text-[var(--color-accent-ink)] transition-colors">
                   Custom Bottle & Box Design
                 </Link>
               </li>
               <li>
-                <Link href="/services" className="hover:text-[var(--color-accent)] transition-colors">
+                <Link href="/services" className="hover:text-[var(--color-accent-ink)] transition-colors">
                   Low MOQ Brand Launch
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-[var(--color-accent)] transition-colors">
+                <Link href="/contact" className="hover:text-[var(--color-accent-ink)] transition-colors">
                   Request Sample Kit
                 </Link>
               </li>
@@ -108,13 +89,13 @@ export default function Footer({ settings }: FooterProps) {
 
           {/* Contact Details */}
           <div>
-            <h4 className="font-serif text-base font-semibold tracking-wider text-[#FAF7F2] uppercase mb-4">
+            <h4 className="font-serif text-base font-semibold tracking-wider text-[var(--color-on-dark)] uppercase mb-4">
               Direct Inquiries
             </h4>
-            <div className="space-y-3 text-sm text-[#A0988D]">
+            <div className="space-y-3 text-sm text-[var(--color-dark-subtle)]">
               {settings.email && (
                 <div className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-[var(--color-accent)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-4 h-4 text-[var(--color-accent-ink)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                   </svg>
                   <a href={`mailto:${settings.email}`} className="hover:text-white transition-colors">
@@ -124,7 +105,7 @@ export default function Footer({ settings }: FooterProps) {
               )}
               {settings.phone && (
                 <div className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-[var(--color-accent)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-4 h-4 text-[var(--color-accent-ink)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                   </svg>
                   <a href={`tel:${settings.phone}`} className="hover:text-white transition-colors">
@@ -134,7 +115,7 @@ export default function Footer({ settings }: FooterProps) {
               )}
               {settings.whatsapp && (
                 <div className="flex items-center gap-2">
-                  <span className="text-[var(--color-accent)] font-semibold text-xs">WA:</span>
+                  <span className="text-[var(--color-accent-ink)] font-semibold text-xs">WA:</span>
                   <a
                     href={`https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}`}
                     target="_blank"
@@ -155,7 +136,7 @@ export default function Footer({ settings }: FooterProps) {
                     href={settings.socialLinks.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="h-8 w-8 rounded-lg bg-[#201C19] border border-[#2D2723] flex items-center justify-center text-[#A0988D] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/40 transition-colors"
+                    className="h-8 w-8 rounded-lg bg-[var(--color-dark-surface)] border border-[var(--color-dark-border)] flex items-center justify-center text-[var(--color-dark-subtle)] hover:text-[var(--color-accent-ink)] hover:border-[var(--color-accent)]/40 transition-colors"
                     aria-label="Instagram"
                   >
                     <svg className="w-4 h-4 fill-currentColor" viewBox="0 0 24 24">
@@ -168,7 +149,7 @@ export default function Footer({ settings }: FooterProps) {
                     href={settings.socialLinks.facebook}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="h-8 w-8 rounded-lg bg-[#201C19] border border-[#2D2723] flex items-center justify-center text-[#A0988D] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/40 transition-colors"
+                    className="h-8 w-8 rounded-lg bg-[var(--color-dark-surface)] border border-[var(--color-dark-border)] flex items-center justify-center text-[var(--color-dark-subtle)] hover:text-[var(--color-accent-ink)] hover:border-[var(--color-accent)]/40 transition-colors"
                     aria-label="Facebook"
                   >
                     <svg className="w-4 h-4 fill-currentColor" viewBox="0 0 24 24">
@@ -181,7 +162,7 @@ export default function Footer({ settings }: FooterProps) {
                     href={settings.socialLinks.tiktok}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="h-8 w-8 rounded-lg bg-[#201C19] border border-[#2D2723] flex items-center justify-center text-[#A0988D] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/40 transition-colors"
+                    className="h-8 w-8 rounded-lg bg-[var(--color-dark-surface)] border border-[var(--color-dark-border)] flex items-center justify-center text-[var(--color-dark-subtle)] hover:text-[var(--color-accent-ink)] hover:border-[var(--color-accent)]/40 transition-colors"
                     aria-label="TikTok"
                   >
                     <svg className="w-4 h-4 fill-currentColor" viewBox="0 0 24 24">
@@ -195,15 +176,15 @@ export default function Footer({ settings }: FooterProps) {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-[#827A70] gap-4 text-center sm:text-left">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-[var(--color-dark-subtle)] gap-4 text-center sm:text-left">
           <p>
             {settings.footerText || `© ${currentYear} Alfaisal Perfumes. All rights reserved.`}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-            <Link href="/privacy" className="hover:text-[#D1C9BE] transition-colors">
+            <Link href="/privacy" className="hover:text-[var(--color-dark-muted)] transition-colors">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="hover:text-[#D1C9BE] transition-colors">
+            <Link href="/terms" className="hover:text-[var(--color-dark-muted)] transition-colors">
               Terms of Service
             </Link>
           </div>

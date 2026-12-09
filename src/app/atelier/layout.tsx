@@ -48,10 +48,10 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   // Show loading while checking auth
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FAF7F2]">
+      <div className="min-h-screen flex items-center justify-center bg-[var(--color-background)]">
         <div className="text-center space-y-3">
-          <div className="w-10 h-10 border-2 border-[#B08D57] border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#6B6459]">
+          <div className="w-10 h-10 border-2 border-[var(--color-accent)] border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-secondary-text)]">
             Verifying Admin Access...
           </p>
         </div>
@@ -65,7 +65,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] flex">
+    <div className="min-h-screen bg-[var(--color-background)] flex">
       {/* Sidebar */}
       <AdminSidebar
         isOpen={sidebarOpen}
