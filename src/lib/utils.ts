@@ -93,6 +93,15 @@ export function placeholderImage(
   `)}`;
 }
 
+/** Quote and neutralize spreadsheet formula prefixes in untrusted cells. */
+export function csvCell(value: unknown): string {
+  const text = String(value ?? '');
+  const protectedText = /^[\s\uFEFF]*[=+\-@\uFF1D\uFF0B\uFF0D\uFF20]|^[\t\r\n]/u.test(text)
+    ? "'" + text
+    : text;
+  return '"' + protectedText.replace(/"/g, '""') + '"';
+}
+
 /** Convert inquiry data to CSV string */
 export function inquiriesToCSV(inquiries: Array<Record<string, unknown>>): string {
   if (inquiries.length === 0) return '';
@@ -104,14 +113,14 @@ export function inquiriesToCSV(inquiries: Array<Record<string, unknown>>): strin
     inq.email || '',
     Array.isArray(inq.fragrances) ? (inq.fragrances as string[]).join('; ') : '',
     inq.quantity || '',
-    String(inq.message || '').replace(/"/g, '""'),
+    inq.message || '',
     inq.status || '',
     inq.createdAt ? formatDate(String(inq.createdAt)) : '',
   ]);
 
   const csvContent = [
     headers.join(','),
-    ...rows.map((row) => row.map((cell) => `"${cell}"`).join(',')),
+    ...rows.map((row) => row.map(csvCell).join(',')),
   ].join('\n');
 
   return csvContent;
