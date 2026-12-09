@@ -1,5 +1,5 @@
 // ============================================================
-// Firestore Data Fetching Helpers (With Seamless Demo Persistence)
+// Firestore Data Fetching Helpers
 // ============================================================
 import {
   collection,
@@ -38,17 +38,7 @@ import type {
 // ---- Generic Helpers ----
 
 export async function getDocument<T>(collectionName: string, docId: string): Promise<T | null> {
-  if (!isFirebaseConfigured) {
-    if (typeof window !== 'undefined') {
-      try {
-        const stored = localStorage.getItem(`alfaisal_demo_${collectionName}_${docId}`);
-        if (stored) return JSON.parse(stored) as T;
-      } catch {
-        // Fall back to null
-      }
-    }
-    return null;
-  }
+  if (!isFirebaseConfigured) return null;
 
   try {
     if (!db || !db.app) return null;
@@ -67,17 +57,7 @@ export async function getCollection<T>(
   collectionName: string,
   constraints: QueryConstraint[] = []
 ): Promise<T[]> {
-  if (!isFirebaseConfigured) {
-    if (typeof window !== 'undefined') {
-      try {
-        const stored = localStorage.getItem(`alfaisal_demo_col_${collectionName}`);
-        if (stored) return JSON.parse(stored) as T[];
-      } catch {
-        // Fall back to empty
-      }
-    }
-    return [];
-  }
+  if (!isFirebaseConfigured) return [];
 
   try {
     if (!db || !db.app) return [];
@@ -95,12 +75,7 @@ export async function setDocument(
   docId: string,
   data: DocumentData
 ): Promise<void> {
-  if (!isFirebaseConfigured) {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(`alfaisal_demo_${collectionName}_${docId}`, JSON.stringify(data));
-    }
-    return;
-  }
+  if (!isFirebaseConfigured) throw new Error('Database is not configured.');
 
   if (!db || !db.app) throw new Error('Database is not initialized.');
   await setDoc(doc(db, collectionName, docId), data, { merge: true });
@@ -110,19 +85,7 @@ export async function addDocument(
   collectionName: string,
   data: DocumentData
 ): Promise<string> {
-  if (!isFirebaseConfigured) {
-    const fakeId = `demo_${Date.now()}`;
-    if (typeof window !== 'undefined') {
-      try {
-        const current = JSON.parse(localStorage.getItem(`alfaisal_demo_col_${collectionName}`) || '[]');
-        current.unshift({ id: fakeId, ...data, createdAt: new Date().toISOString() });
-        localStorage.setItem(`alfaisal_demo_col_${collectionName}`, JSON.stringify(current));
-      } catch {
-        // Demo fallback
-      }
-    }
-    return fakeId;
-  }
+  if (!isFirebaseConfigured) throw new Error('Database is not configured.');
 
   if (!db || !db.app) throw new Error('Database is not initialized.');
   const docRef = await addDoc(collection(db, collectionName), {
@@ -137,20 +100,7 @@ export async function updateDocument(
   docId: string,
   data: DocumentData
 ): Promise<void> {
-  if (!isFirebaseConfigured) {
-    if (typeof window !== 'undefined') {
-      try {
-        const current = JSON.parse(localStorage.getItem(`alfaisal_demo_col_${collectionName}`) || '[]');
-        const updated = current.map((item: { id: string }) =>
-          item.id === docId ? { ...item, ...data } : item
-        );
-        localStorage.setItem(`alfaisal_demo_col_${collectionName}`, JSON.stringify(updated));
-      } catch {
-        // Demo fallback
-      }
-    }
-    return;
-  }
+  if (!isFirebaseConfigured) throw new Error('Database is not configured.');
 
   if (!db || !db.app) throw new Error('Database is not initialized.');
   await updateDoc(doc(db, collectionName, docId), data);
@@ -160,18 +110,7 @@ export async function deleteDocument(
   collectionName: string,
   docId: string
 ): Promise<void> {
-  if (!isFirebaseConfigured) {
-    if (typeof window !== 'undefined') {
-      try {
-        const current = JSON.parse(localStorage.getItem(`alfaisal_demo_col_${collectionName}`) || '[]');
-        const filtered = current.filter((item: { id: string }) => item.id !== docId);
-        localStorage.setItem(`alfaisal_demo_col_${collectionName}`, JSON.stringify(filtered));
-      } catch {
-        // Demo fallback
-      }
-    }
-    return;
-  }
+  if (!isFirebaseConfigured) throw new Error('Database is not configured.');
 
   if (!db || !db.app) throw new Error('Database is not initialized.');
   await deleteDoc(doc(db, collectionName, docId));

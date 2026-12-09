@@ -1,5 +1,7 @@
 'use client';
 
+import { isDesignPreview } from '@/lib/firebase';
+
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -242,10 +244,10 @@ const DEFAULT_TESTIMONIALS: Testimonial[] = [
 export default function HomePage() {
   const { settings } = useSettings();
   const [homeContent, setHomeContent] = useState<HomeContent>(DEFAULT_HOME_CONTENT);
-  const [fragrances, setFragrances] = useState<Fragrance[]>(DEFAULT_FEATURED);
-  const [steps, setSteps] = useState<ProcessStep[]>(DEFAULT_STEPS);
-  const [portfolio, setPortfolio] = useState<PortfolioItem[]>(DEFAULT_PORTFOLIO);
-  const [testimonials, setTestimonials] = useState<Testimonial[]>(DEFAULT_TESTIMONIALS);
+  const [fragrances, setFragrances] = useState<Fragrance[]>(isDesignPreview ? DEFAULT_FEATURED : []);
+  const [steps, setSteps] = useState<ProcessStep[]>(isDesignPreview ? DEFAULT_STEPS : []);
+  const [portfolio, setPortfolio] = useState<PortfolioItem[]>(isDesignPreview ? DEFAULT_PORTFOLIO : []);
+  const [testimonials, setTestimonials] = useState<Testimonial[]>(isDesignPreview ? DEFAULT_TESTIMONIALS : []);
   const [selectedFragrance, setSelectedFragrance] = useState<Fragrance | null>(null);
 
   useEffect(() => {
@@ -259,10 +261,10 @@ export default function HomePage() {
           getTestimonials(true),
         ]);
         if (hc) setHomeContent(hc);
-        if (fr && fr.length > 0) setFragrances(fr);
-        if (st && st.length > 0) setSteps(st);
-        if (po && po.length > 0) setPortfolio(po);
-        if (te && te.length > 0) setTestimonials(te);
+        if (!isDesignPreview) setFragrances(fr);
+        if (!isDesignPreview) setSteps(st);
+        if (!isDesignPreview) setPortfolio(po);
+        if (!isDesignPreview) setTestimonials(te);
       } catch (err) {
         console.warn('Using default home data:', err);
       }
