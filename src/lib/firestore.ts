@@ -277,6 +277,9 @@ export async function getLegal(page: 'privacy' | 'terms'): Promise<LegalPage | n
 export async function submitInquiry(
   data: Omit<Inquiry, 'id' | 'status' | 'notes' | 'read' | 'createdAt'>
 ): Promise<string> {
+  if (!isFirebaseConfigured || !db?.app) {
+    throw new Error('Inquiry database is unavailable.');
+  }
   return addDocument('inquiries', {
     ...data,
     status: 'New',
