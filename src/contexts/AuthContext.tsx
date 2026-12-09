@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, useRef, ReactNode } from 'react';
-import { User, onIdTokenChanged, signInWithEmailAndPassword, signOut, updatePassword, setPersistence, browserSessionPersistence } from 'firebase/auth';
+import { User, onIdTokenChanged, signInWithEmailAndPassword, signOut, updatePassword, setPersistence, browserSessionPersistence, getMultiFactorResolver, TotpMultiFactorGenerator, type MultiFactorError, type MultiFactorResolver } from 'firebase/auth';
 import { auth, isFirebaseConfigured } from '@/lib/firebase';
 import { ADMIN_IDLE_MS, isIdleExpired } from '@/lib/admin-idle';
 
@@ -19,6 +19,9 @@ interface AuthContextType {
   loading: boolean;
   isDemoMode: boolean;
   login: (email: string, password: string) => Promise<void>;
+  verifyTotp: (code: string) => Promise<void>;
+  cancelTotp: () => void;
+  totpRequired: boolean;
   logout: () => Promise<void>;
   changePassword: (newPassword: string) => Promise<void>;
 }
@@ -33,6 +36,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const signingIn = useRef(false);
+  const pendingFactor = useRef<MultiFactorResolver | null>(null);
+  const [totpRequired, setTotpRequired] = useState(false);
+  const cancelTotp = () => { pendingFactor.current = null; setTotpRequired(false); };
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth?.app) {
@@ -116,6 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (email: string, password: string) => {
     if (!isFirebaseConfigured || !auth?.app) throw new Error('Administrator authentication is not configured.');
+    cancelTotp();
     signingIn.current = true;
     try {
       await setPersistence(auth, browserSessionPersistence);
@@ -124,6 +131,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       writeActivity(credential.user.uid, Date.now());
     } catch (error) {
       setUser(null);
+      if ((error as { code?: string })?.code === 'auth/multi-factor-auth-required') {
+        const resolver = getMultiFactorResolver(auth, error as MultiFactorError);
+        if (resolver.hints.some(hint => hint.factorId === TotpMultiFactorGenerator.FACTOR_ID)) {
+          pendingFactor.current = resolver;
+          setTotpRequired(true);
+          return;
+        }
+      }
       await signOut(auth);
       throw error;
     } finally {
@@ -131,7 +146,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const verifyTotp = async (code: string) => {
+    const resolver = pendingFactor.current;
+    const hint = resolver?.hints.find(item => item.factorId === TotpMultiFactorGenerator.FACTOR_ID);
+    if (!resolver || !hint || !/^\d{6}$/.test(code)) throw new Error('Invalid verification request.');
+    signingIn.current = true;
+    try {
+      const credential = await resolver.resolveSignIn(TotpMultiFactorGenerator.assertionForSignIn(hint.uid, code));
+      if (!(await isAdministrator(credential.user))) throw new Error('Administrator permission required.');
+      writeActivity(credential.user.uid, Date.now());
+      cancelTotp();
+    } catch (error) {
+      if (auth.currentUser) { setUser(null); await signOut(auth); cancelTotp(); }
+      throw error;
+    } finally { signingIn.current = false; }
+  };
+
   const logout = async () => {
+    cancelTotp();
     if (auth?.currentUser) {
       try { writeActivity(auth.currentUser.uid, 0); } catch { /* sign out regardless */ }
     }
@@ -145,7 +177,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await updatePassword(current, newPassword);
   };
 
-  return <AuthContext.Provider value={{ user, loading, isDemoMode: !isFirebaseConfigured, login, logout, changePassword }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, loading, isDemoMode: !isFirebaseConfigured, login, verifyTotp, cancelTotp, totpRequired, logout, changePassword }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

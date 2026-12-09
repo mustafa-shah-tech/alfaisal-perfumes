@@ -6,9 +6,10 @@ import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 
 export default function AdminLoginPage() {
-  const { user, login, isDemoMode } = useAuth();
+  const { user, login, verifyTotp, cancelTotp, totpRequired, isDemoMode } = useAuth();
   const router = useRouter();
 
+  const [code, setCode] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -26,9 +27,12 @@ export default function AdminLoginPage() {
     setLoading(true);
 
     try {
-      await login(email.trim(), password);
+      if (totpRequired) await verifyTotp(code);
+      else await login(email.trim(), password);
+      setPassword('');
+      setCode('');
     } catch {
-      setError('Unable to sign in. Check your credentials or try again later.');
+      setError(totpRequired ? 'Unable to verify code. Try a fresh code or restart sign-in.' : 'Unable to sign in. Check your credentials or try again later.');
     } finally {
       setLoading(false);
     }
@@ -77,6 +81,11 @@ export default function AdminLoginPage() {
 
         {/* Login form */}
         <form onSubmit={handleSubmit} className="space-y-5">
+          {totpRequired ? <div>
+            <label htmlFor="totp" className="block text-xs font-semibold mb-2">Authenticator code</label>
+            <input id="totp" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} className="w-full px-4 py-3 rounded-xl border border-[#E3DACB]" />
+            <button type="button" disabled={loading} onClick={() => { cancelTotp(); setCode(''); setError(''); setPassword(''); }} className="mt-3 text-xs underline">Restart sign-in</button>
+          </div> : <>
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-[#1A1A1A] mb-2">
               Admin Email
@@ -105,12 +114,13 @@ export default function AdminLoginPage() {
             />
           </div>
 
+          </>}
           <button
             type="submit"
             disabled={loading || isDemoMode}
             className="w-full py-3.5 rounded-xl text-xs font-semibold uppercase tracking-widest text-white bg-[#B08D57] hover:bg-[#8F6F3E] shadow-md disabled:opacity-50 transition-colors"
           >
-            {loading ? 'Authenticating...' : 'Sign In to Admin Panel'}
+            {loading ? 'Authenticating...' : totpRequired ? 'Verify code' : 'Sign In to Admin Panel'}
           </button>
         </form>
 
