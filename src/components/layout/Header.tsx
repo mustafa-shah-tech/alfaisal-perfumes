@@ -21,6 +21,7 @@ export default function Header({ settings, mobileMenuOpen = false, onMenuToggle 
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -30,7 +31,7 @@ export default function Header({ settings, mobileMenuOpen = false, onMenuToggle 
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        isScrolled
+        isScrolled || pathname !== '/'
           ? 'bg-[var(--color-background)]/90 backdrop-blur-md shadow-sm border-b border-[var(--color-borders)] py-3'
           : 'bg-transparent py-5'
       }`}
@@ -45,6 +46,7 @@ export default function Header({ settings, mobileMenuOpen = false, onMenuToggle 
                   src={logoConfig.imageUrl}
                   alt={settings.businessName || 'Alfaisal Perfumes'}
                   fill
+                  sizes="160px"
                   className="object-contain"
                   priority
                 />
@@ -62,13 +64,14 @@ export default function Header({ settings, mobileMenuOpen = false, onMenuToggle 
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center gap-4 xl:gap-7">
+          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-4 xl:gap-7">
             {NAV_LINKS.map((link) => {
               const isActive = pathname === link.href;
               return (
                 <Link
                   key={link.href}
                   href={link.href}
+                  aria-current={isActive ? "page" : undefined}
                   className={`text-xs xl:text-sm font-medium tracking-wide transition-colors duration-200 relative py-1.5 whitespace-nowrap ${
                     isActive
                       ? 'text-[var(--color-accent)] font-semibold'
