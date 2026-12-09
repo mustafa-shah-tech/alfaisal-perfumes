@@ -74,10 +74,10 @@ export default function AdminLegalPage() {
         </div>
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || loading}
           className="px-6 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-[#B08D57] hover:bg-[#8F6F3E] shadow-sm disabled:opacity-50 transition-colors"
         >
-          {saving ? 'Saving...' : `Save ${activeTab === 'privacy' ? 'Privacy' : 'Terms'}`}
+          {loading ? 'Loading...' : saving ? 'Saving...' : `Save ${activeTab === 'privacy' ? 'Privacy' : 'Terms'}`}
         </button>
       </div>
 
