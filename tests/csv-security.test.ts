@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { csvCell, inquiriesToCSV } from '../src/lib/utils.ts';
+import { csvCell, inquiriesToCSV } from '../src/lib/utils';
 test('quotes, commas and newlines are escaped', () => {
   assert.equal(csvCell('a,"b"\nc'), '"a,""b""\nc"');
 });
