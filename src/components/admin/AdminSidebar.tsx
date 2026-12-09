@@ -31,7 +31,7 @@ export default function AdminSidebar({ isOpen, onClose, unreadInquiriesCount = 0
       >
         {/* Logo / Brand Header */}
         <div className="p-6 border-b border-[#2A2520] flex items-center justify-between">
-          <Link href="/admin" className="flex flex-col">
+          <Link href="/atelier" className="flex flex-col">
             <span className="font-serif text-xl font-bold tracking-[0.2em] text-[#FAF7F2]">
               ALFAISAL
             </span>
@@ -53,7 +53,7 @@ export default function AdminSidebar({ isOpen, onClose, unreadInquiriesCount = 0
         <nav className="flex-1 overflow-y-auto px-4 py-6 space-y-1.5 custom-scrollbar">
           {ADMIN_NAV_LINKS.map((item) => {
             const isActive = pathname === item.href;
-            const isInquiries = item.href === '/admin/inquiries';
+            const isInquiries = item.href === '/atelier/inquiries';
 
             return (
               <Link

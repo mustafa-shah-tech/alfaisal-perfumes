@@ -16,7 +16,7 @@ export default function AdminLoginPage() {
 
   useEffect(() => {
     if (user) {
-      router.push('/admin');
+      router.push('/atelier');
     }
   }, [user, router]);
 

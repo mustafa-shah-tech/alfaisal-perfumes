@@ -15,12 +15,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
 
-  const isLoginPage = pathname === '/admin/login';
+  const isLoginPage = pathname === '/atelier/login';
 
   // Guard protected admin routes
   useEffect(() => {
     if (!loading && !user && !isLoginPage) {
-      router.push('/admin/login');
+      router.push('/atelier/login');
     }
   }, [user, loading, isLoginPage, router]);
 

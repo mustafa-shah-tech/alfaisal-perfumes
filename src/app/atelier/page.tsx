@@ -51,7 +51,7 @@ export default function AdminDashboardPage() {
           </p>
         </div>
         <Link
-          href="/admin/inquiries"
+          href="/atelier/inquiries"
           className="px-6 py-3 rounded-full text-xs font-semibold uppercase tracking-wider text-white bg-[#B08D57] hover:bg-[#8F6F3E] transition-colors whitespace-nowrap shadow-sm"
         >
           View All Inquiries →
@@ -120,12 +120,12 @@ export default function AdminDashboardPage() {
         </h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
           {[
-            { label: 'Inquiries Inbox', href: '/admin/inquiries', icon: '📥' },
-            { label: 'Site Settings', href: '/admin/settings', icon: '⚙️' },
-            { label: 'Edit Fragrances', href: '/admin/fragrances', icon: '🧴' },
-            { label: 'Packaging Options', href: '/admin/packaging', icon: '📦' },
-            { label: 'Home Content', href: '/admin/home-content', icon: '🏠' },
-            { label: 'Theme Colors', href: '/admin/theme', icon: '🎨' },
+            { label: 'Inquiries Inbox', href: '/atelier/inquiries', icon: '📥' },
+            { label: 'Site Settings', href: '/atelier/settings', icon: '⚙️' },
+            { label: 'Edit Fragrances', href: '/atelier/fragrances', icon: '🧴' },
+            { label: 'Packaging Options', href: '/atelier/packaging', icon: '📦' },
+            { label: 'Home Content', href: '/atelier/home-content', icon: '🏠' },
+            { label: 'Theme Colors', href: '/atelier/theme', icon: '🎨' },
           ].map((action) => (
             <Link
               key={action.href}
@@ -153,7 +153,7 @@ export default function AdminDashboardPage() {
             </p>
           </div>
           <Link
-            href="/admin/inquiries"
+            href="/atelier/inquiries"
             className="text-xs font-semibold uppercase tracking-wider text-[#B08D57] hover:underline"
           >
             Open Inbox →
@@ -199,7 +199,7 @@ export default function AdminDashboardPage() {
                     </td>
                     <td className="py-3.5 px-4 text-right">
                       <Link
-                        href="/admin/inquiries"
+                        href="/atelier/inquiries"
                         className="text-xs font-semibold text-[#B08D57] hover:underline"
                       >
                         Details
