@@ -31,7 +31,8 @@ function ContactFormContent() {
 
   // Rate limiting helper using sessionStorage
   const checkRateLimit = () => {
-    const lastSubmit = sessionStorage.getItem('last_inquiry_submit');
+    let lastSubmit: string | null = null;
+    try { lastSubmit = sessionStorage.getItem('last_inquiry_submit'); } catch { /* Storage may be unavailable. */ }
     if (lastSubmit) {
       const diff = Date.now() - parseInt(lastSubmit, 10);
       if (diff < 30000) {
@@ -76,11 +77,12 @@ function ContactFormContent() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setErrorMessage('');
 
     // Honeypot anti-spam check
     if (honeypot) {
-      setSubmitted(true);
+      setErrorMessage('Unable to submit this request. Please contact us directly.');
       return;
     }
 
@@ -108,12 +110,11 @@ function ContactFormContent() {
         message: message.trim(),
       });
 
-      sessionStorage.setItem('last_inquiry_submit', Date.now().toString());
       setSubmitted(true);
+      try { sessionStorage.setItem('last_inquiry_submit', Date.now().toString()); } catch { /* The inquiry was already saved. */ }
     } catch (err: unknown) {
       console.error('Submission error:', err);
-      // Even if Firestore offline, show smooth graceful feedback
-      setSubmitted(true);
+      setErrorMessage('We could not confirm receipt of your inquiry. Your details are still here. Please retry or contact us directly via WhatsApp.');
     } finally {
       setSubmitting(false);
     }
