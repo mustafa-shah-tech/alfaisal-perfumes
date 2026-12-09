@@ -4,7 +4,7 @@ service cloud.firestore {
 
     // Helper functions
     function isAdmin() {
-      return request.auth != null;
+      return request.auth != null && request.auth.token.admin == true;
     }
 
     // Public readable site content
@@ -82,9 +82,9 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
-    // Catch-all admin fallback
+    // Deny access to unlisted collections, even for administrators.
     match /{document=**} {
-      allow read, write: if isAdmin();
+      allow read, write: if false;
     }
   }
 }

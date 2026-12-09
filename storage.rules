@@ -1,14 +1,15 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
     match /{allPaths=**} {
-      // Anyone can view uploaded brand assets & product photography
       allow read: if true;
-
-      // Only authenticated admins can upload/delete images, max 5MB, images only
-      allow write: if request.auth != null
+      allow create, update: if isAdmin()
         && request.resource.size < 5 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
+      allow delete: if isAdmin();
     }
   }
 }
