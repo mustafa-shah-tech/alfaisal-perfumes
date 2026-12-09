@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { sendPasswordResetEmail } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 
 export default function AdminLoginPage() {
@@ -13,6 +15,7 @@ export default function AdminLoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -24,6 +27,7 @@ export default function AdminLoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setNotice('');
     setLoading(true);
 
     try {
@@ -79,6 +83,7 @@ export default function AdminLoginPage() {
           </div>
         )}
 
+        {notice && <p role="status" className="text-sm text-[#6B6459]">{notice}</p>}
         {/* Login form */}
         <form onSubmit={handleSubmit} className="space-y-5">
           {totpRequired ? <div>
@@ -124,6 +129,12 @@ export default function AdminLoginPage() {
           </button>
         </form>
 
+        {!totpRequired && <button type="button" disabled={loading || isDemoMode} className="text-xs underline" onClick={async () => {
+          if (!email.trim()) { setError('Enter your email address first.'); return; }
+          setLoading(true); setError(''); setNotice('');
+          try { await sendPasswordResetEmail(auth, email.trim()); } catch { /* Never disclose account existence. */ }
+          finally { setNotice('If the address is eligible, a reset email will be sent. Password reset does not remove authenticator verification.'); setLoading(false); }
+        }}>Forgot password?</button>}
         <div className="pt-2 border-t border-[#E3DACB] text-center">
           <Link
             href="/"

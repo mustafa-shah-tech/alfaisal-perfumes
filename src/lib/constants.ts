@@ -58,5 +58,6 @@ export const ADMIN_NAV_LINKS = [
   { label: 'FAQ', href: '/atelier/faq', icon: 'HelpCircle' },
   { label: 'SEO', href: '/atelier/seo', icon: 'Search' },
   { label: 'Media Library', href: '/atelier/media', icon: 'Image' },
+  { label: 'Security', href: '/atelier/security', icon: 'Shield' },
   { label: 'Legal Pages', href: '/atelier/legal', icon: 'FileText' },
 ] as const;
