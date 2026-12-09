@@ -2,8 +2,7 @@
 
 import { useState, useRef } from 'react';
 import Image from 'next/image';
-import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
-import { storage } from '@/lib/firebase';
+import { auth } from '@/lib/firebase';
 import { isAllowedImageUrl } from '@/lib/media-url';
 
 interface ImageUploadProps {
@@ -17,10 +16,8 @@ export default function ImageUpload({
   label = 'Image',
   value,
   onChange,
-  folder = 'uploads',
 }: ImageUploadProps) {
   const [uploading, setUploading] = useState(false);
-  const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
   const [customUrl, setCustomUrl] = useState('');
   const [showUrlInput, setShowUrlInput] = useState(false);
@@ -28,13 +25,13 @@ export default function ImageUpload({
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file || uploading) return;
 
     setError('');
 
-    // Check size (5MB max)
-    if (file.size === 0 || file.size >= 5 * 1024 * 1024) {
-      setError('File size exceeds 5MB limit. Please choose a smaller image.');
+    // Check size (3MB max)
+    if (file.size === 0 || file.size >= 3 * 1024 * 1024) {
+      setError('File size exceeds 3MB limit. Please choose a smaller image.');
       return;
     }
 
@@ -46,24 +43,22 @@ export default function ImageUpload({
 
     try {
       setUploading(true);
-      if (!process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || !storage?.app) {
-        throw new Error('Direct upload is unavailable. Upload to Cloudinary and paste the HTTPS image URL below.');
-      }
-      const filename = `${folder}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
-      const storageRef = ref(storage, filename);
-      const task = uploadBytesResumable(storageRef, file);
-      await new Promise<void>((resolve, reject) => {
-        task.on('state_changed', snapshot => {
-          setProgress(Math.round(snapshot.bytesTransferred / snapshot.totalBytes * 100));
-        }, reject, resolve);
+      const user = auth.currentUser;
+      if (!user) throw new Error('Please sign in again.');
+      const token = await user.getIdToken();
+      const response = await fetch('/api/media/upload', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': file.type },
+        body: file,
       });
-      const url = await getDownloadURL(task.snapshot.ref);
+      if (!response.ok) throw new Error('Image upload failed. Please retry or paste a Cloudinary URL.');
+      const { url } = await response.json();
+      if (typeof url !== 'string' || !isAllowedImageUrl(url)) throw new Error('Invalid upload response.');
       onChange(url);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Image upload failed. Please retry.');
     } finally {
       setUploading(false);
-      setProgress(0);
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
@@ -101,7 +96,7 @@ export default function ImageUpload({
       ) : (
         <div className="space-y-3">
           <div
-            onClick={() => fileInputRef.current?.click()}
+            onClick={() => { if (!uploading) fileInputRef.current?.click(); }}
             className="border-2 border-dashed border-[#E3DACB] hover:border-[#B08D57] rounded-xl p-6 text-center cursor-pointer bg-[#FAF7F2]/50 hover:bg-[#FAF7F2] transition-colors"
           >
             <input
@@ -109,13 +104,14 @@ export default function ImageUpload({
               ref={fileInputRef}
               onChange={handleFileChange}
               accept="image/jpeg,image/png,image/webp"
+              disabled={uploading}
               className="hidden"
             />
             {uploading ? (
               <div className="space-y-2">
                 <div className="w-8 h-8 mx-auto border-2 border-[#B08D57] border-t-transparent rounded-full animate-spin" />
                 <p className="text-xs font-medium text-[#6B6459]">
-                  Uploading... {progress}%
+                  Uploading...
                 </p>
               </div>
             ) : (
@@ -137,7 +133,7 @@ export default function ImageUpload({
                   Click to upload image
                 </p>
                 <p className="text-[10px] text-[#6B6459]">
-                  PNG, JPG, WebP up to 5MB
+                  PNG, JPG, WebP up to 3MB
                 </p>
               </div>
             )}
