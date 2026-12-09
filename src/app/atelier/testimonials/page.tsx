@@ -38,7 +38,12 @@ export default function AdminTestimonialsPage() {
   };
 
   useEffect(() => {
-    loadData();
+    let active = true;
+    getTestimonials(false)
+      .then((data) => { if (active) setItems(data); })
+      .catch((err) => { if (active) console.warn('Initial load failed:', err); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
 
   const handleOpenAdd = () => {
@@ -116,6 +121,7 @@ export default function AdminTestimonialsPage() {
           <button
             type="button"
             onClick={handleOpenAdd}
+            disabled={loading}
             className="px-6 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider text-white bg-[#B08D57] hover:bg-[#8F6F3E] shadow-sm transition-colors"
           >
             + Add Testimonial

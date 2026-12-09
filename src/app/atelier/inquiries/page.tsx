@@ -30,7 +30,12 @@ export default function AdminInquiriesPage() {
   };
 
   useEffect(() => {
-    loadData();
+    let active = true;
+    getInquiries()
+      .then((data) => { if (active) setInquiries(data); })
+      .catch((err) => { if (active) console.warn('Initial load failed:', err); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
 
   const handleSelectInquiry = async (item: Inquiry) => {
