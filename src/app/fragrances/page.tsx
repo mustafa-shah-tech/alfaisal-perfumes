@@ -8,7 +8,7 @@ import { useState, useEffect, useMemo } from 'react';
 import PublicLayout from '@/components/layout/PublicLayout';
 import FragranceCard from '@/components/fragrances/FragranceCard';
 import FragranceModal from '@/components/fragrances/FragranceModal';
-import { Fragrance, FragranceGender, FragranceFamily } from '@/types';
+import { Fragrance } from '@/types';
 import { getFragrances } from '@/lib/firestore';
 import { useSettings } from '@/hooks/useSettings';
 import { FRAGRANCE_FAMILIES, FRAGRANCE_GENDERS } from '@/lib/constants';

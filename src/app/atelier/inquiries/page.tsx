@@ -17,18 +17,6 @@ export default function AdminInquiriesPage() {
   const [deleteTarget, setDeleteTarget] = useState<Inquiry | null>(null);
   const [toast, setToast] = useState('');
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const data = await getInquiries();
-      setInquiries(data);
-    } catch (err) {
-      console.warn('Error loading inquiries:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
     let active = true;
     getInquiries()

@@ -37,7 +37,7 @@ try {
   auth = getAuth(app);
   db = getFirestore(app);
   storage = getStorage(app);
-} catch (error) {
+} catch {
   app = {} as FirebaseApp;
   auth = {} as Auth;
   db = {} as Firestore;

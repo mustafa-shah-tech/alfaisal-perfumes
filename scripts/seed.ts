@@ -5,7 +5,7 @@
 // Populates all collections with rich, production-ready placeholder data.
 
 import { initializeApp, getApps } from 'firebase/app';
-import { getFirestore, doc, setDoc, collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { getFirestore, doc, setDoc } from 'firebase/firestore';
 import * as dotenv from 'dotenv';
 import * as path from 'path';
 
