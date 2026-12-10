@@ -122,23 +122,22 @@ function ContactFormContent() {
 
   return (
     <div className="py-10 sm:py-12 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      {/* Page Title */}
-      <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
-        <span className="text-xs font-semibold tracking-[0.25em] text-[var(--color-accent-ink)] uppercase">
-          Private Label Consultation
-        </span>
-        <h1 className="mt-3 brand-page-title font-serif text-primary-text tracking-tight">
-          Request a Quote & Scent Consultation
-        </h1>
-        <span aria-hidden="true" className="brand-divider mx-auto mt-6 mb-6" />
-        <p className="text-sm sm:text-base text-[var(--color-secondary-text)] leading-relaxed">
-          Tell us about your brand vision, intended bottle style, and target fragrances. We will prepare an itemized private-label proposal and schedule your discovery sample kit.
-        </p>
-      </div>
+      <header className="relative overflow-hidden rounded-3xl bg-[#171411] text-[#FFF8EB] mb-10 sm:mb-14 px-6 py-12 sm:p-14">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full border border-[#B08D57]/30 shadow-[0_0_0_32px_#B08D5710,0_0_0_64px_#B08D5708]" />
+        <div className="relative max-w-3xl">
+          <p className="text-xs font-semibold tracking-[0.25em] text-[#D9BC85] uppercase">The private label studio</p>
+          <h1 className="mt-5 font-serif text-4xl sm:text-6xl leading-tight">Every signature scent begins with a conversation.</h1>
+          <p className="mt-5 max-w-xl text-sm sm:text-base leading-relaxed text-[#E1D5C4]">From your first fragrance idea to your next collection, tell us what you envision. We will help shape your private-label proposal.</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href="#consultation" className="inline-flex items-center rounded-full bg-[#D9BC85] px-6 py-3 text-sm font-semibold text-[#171411] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Start your consultation <span aria-hidden="true" className="ml-3">↓</span></a>
+            {whatsappDirectUrl && <a href={whatsappDirectUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-full border border-[#D9BC85] px-6 py-3 text-sm font-semibold text-[#FFF8EB] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Chat on WhatsApp</a>}
+          </div>
+        </div>
+      </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
         {/* Left Column: Form */}
-        <div className="lg:col-span-7 bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-10 border border-[var(--color-borders)] shadow-sm">
+        <div id="consultation" className="scroll-mt-28 lg:col-span-7 bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-10 border border-[var(--color-borders)] shadow-sm">
           {submitted ? (
             <div className="text-center py-12 space-y-6">
               <div className="w-16 h-16 rounded-full bg-[var(--color-accent)]/15 text-[var(--color-accent-ink)] mx-auto flex items-center justify-center">
@@ -150,18 +149,18 @@ function ContactFormContent() {
                 Inquiry Received With Thanks
               </h2>
               <p className="text-sm sm:text-base text-[var(--color-secondary-text)] max-w-md mx-auto leading-relaxed">
-                Thank you, <span className="font-semibold text-[var(--color-primary-text)]">{fullName}</span>. One of our private-label fragrance consultants will review your brand details and reach out via WhatsApp / Email within 24 business hours.
+                Thank you, <span className="font-semibold text-[var(--color-primary-text)]">{fullName}</span>. One of our private-label fragrance consultants will review your brand details and reach out via WhatsApp / Email to discuss your next steps.
               </p>
               {whatsappDirectUrl && (
                 <div className="pt-4">
                   <p className="text-xs text-[var(--color-secondary-text)] mb-3">
-                    Need an immediate response? Connect with us directly on WhatsApp:
+                    Prefer to continue the conversation on WhatsApp?
                   </p>
                   <a
                     href={whatsappDirectUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-semibold uppercase tracking-wider text-white bg-[#25D366] hover:bg-[#20ba5a] transition-colors"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-semibold uppercase tracking-wider text-white bg-[#146C43] hover:bg-[#105A38] transition-colors"
                   >
                     Open WhatsApp Chat Now
                   </a>
@@ -178,6 +177,8 @@ function ContactFormContent() {
                     setEmail('');
                     setMessage('');
                     setSelectedFragrances([]);
+                    setQuantity(QUANTITY_RANGES[0]);
+                    setErrorMessage('');
                   }}
                   className="text-xs font-semibold text-[var(--color-accent-ink)] hover:underline"
                 >
@@ -186,7 +187,12 @@ function ContactFormContent() {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-6" aria-labelledby="consultation-title">
+              <div className="border-b border-[var(--color-borders)] pb-6">
+                <p className="text-xs uppercase tracking-widest text-[var(--color-accent-ink)]">Your consultation brief</p>
+                <h2 id="consultation-title" className="mt-2 font-serif text-3xl text-[var(--color-primary-text)]">Tell us about your brand.</h2>
+                <p className="mt-2 text-sm text-[var(--color-secondary-text)]">Fields marked * are required. You can leave fragrance preferences open.</p>
+              </div>
               {errorMessage && (
                 <div role="alert" className="p-4 rounded-brand-card bg-[var(--color-error-bg)] text-xs text-[var(--color-error)]">
                   {errorMessage}
@@ -205,7 +211,7 @@ function ContactFormContent() {
                 />
               </div>
 
-              {/* Name & Business */}
+              <h3 className="flex items-center gap-3 font-serif text-xl text-[var(--color-primary-text)]"><span aria-hidden="true" className="text-sm text-[var(--color-accent-ink)]">01</span> Your details</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
                   <label htmlFor="quote-name" className="block text-xs font-semibold text-[var(--color-primary-text)] mb-2 uppercase tracking-wider">
@@ -274,7 +280,7 @@ function ContactFormContent() {
                 </div>
               </div>
 
-              {/* Estimated Quantity */}
+              <h3 className="flex items-center gap-3 border-t border-[var(--color-borders)] pt-6 font-serif text-xl text-[var(--color-primary-text)]"><span aria-hidden="true" className="text-sm text-[var(--color-accent-ink)]">02</span> Your collection</h3>
               <div>
                 <label htmlFor="quote-quantity" className="block text-xs font-semibold text-[var(--color-primary-text)] mb-2 uppercase tracking-wider">
                   Estimated Batch Quantity (Bottles)
@@ -301,14 +307,15 @@ function ContactFormContent() {
                 <legend className="block text-xs font-semibold text-[var(--color-primary-text)] mb-2 uppercase tracking-wider">
                   Fragrances of Interest (Optional)
                 </legend>
-                <div className="max-h-48 overflow-y-auto p-3 rounded-xl border border-[var(--color-borders)] bg-[var(--color-background)]/50 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <p aria-live="polite" className="mb-3 text-xs text-[var(--color-secondary-text)]">{selectedFragrances.length ? selectedFragrances.join(', ') : 'No fragrances selected yet'}</p>
+                <div className="max-h-64 overflow-y-auto p-3 rounded-xl border border-[var(--color-borders)] bg-[var(--color-background)]/50 grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {fragranceList.length > 0 ? (
                     fragranceList.map((frag) => {
                       const isChecked = selectedFragrances.includes(frag.name);
                       return (
                         <label
                           key={frag.id}
-                          className={`flex items-center gap-2 p-2 rounded-lg text-xs cursor-pointer transition-colors ${
+                          className={`flex items-center gap-2 min-h-12 p-3 rounded-lg text-sm cursor-pointer transition-colors ${
                             isChecked
                               ? 'bg-[var(--color-accent)]/15 font-medium text-[var(--color-primary-text)]'
                               : 'hover:bg-white text-[var(--color-secondary-text)]'
@@ -320,7 +327,7 @@ function ContactFormContent() {
                             onChange={() => handleFragranceToggle(frag.name)}
                             className="accent-[var(--color-accent-ink)]"
                           />
-                          <span className="truncate">{frag.name}</span>
+                          <span className="min-w-0 break-words">{frag.name}</span>
                           <span className="text-[10px] text-secondary-text ml-auto">
                             ({frag.gender})
                           </span>
@@ -335,7 +342,7 @@ function ContactFormContent() {
                 </div>
               </fieldset>
 
-              {/* Message */}
+              <h3 className="flex items-center gap-3 border-t border-[var(--color-borders)] pt-6 font-serif text-xl text-[var(--color-primary-text)]"><span aria-hidden="true" className="text-sm text-[var(--color-accent-ink)]">03</span> Your vision</h3>
               <div>
                 <label htmlFor="quote-notes" className="block text-xs font-semibold text-[var(--color-primary-text)] mb-2 uppercase tracking-wider">
                   Your Vision, Bottle Preference & Special Notes
@@ -366,7 +373,7 @@ function ContactFormContent() {
         <div className="lg:col-span-5 space-y-8">
           <div className="bg-[var(--color-surface)] rounded-3xl p-8 border border-[var(--color-borders)] space-y-6">
             <h3 className="font-serif text-2xl font-bold text-[var(--color-primary-text)]">
-              Direct Contact Channels
+              Speak with our studio
             </h3>
             <p className="text-sm text-[var(--color-secondary-text)] leading-relaxed">
               We welcome prospective business owners, boutiques, and retail brands to reach out through our verified contact channels.
@@ -463,23 +470,18 @@ function ContactFormContent() {
             </div>
           </div>
 
-          {/* Map Location Card */}
-          <div className="bg-white rounded-3xl p-6 border border-[var(--color-borders)] overflow-hidden shadow-sm">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-secondary-text)] block mb-3">
-              Geographic Presence
-            </span>
-            <div className="relative aspect-[16/9] rounded-2xl bg-[var(--color-surface)] border border-[var(--color-borders)] flex flex-col items-center justify-center p-6 text-center">
-              <svg className="w-8 h-8 text-[var(--color-accent-ink)] mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-              </svg>
-              <p className="font-serif text-base font-bold text-[var(--color-primary-text)]">
-                Malakand, KPK, Pakistan
-              </p>
-              <p className="text-xs text-[var(--color-secondary-text)] mt-1">
-                Nationwide express dispatch across all provinces
-              </p>
-            </div>
-          </div>
+          <section className="rounded-3xl border border-[var(--color-borders)] bg-white p-6 sm:p-8" aria-labelledby="next-steps">
+            <p className="text-xs uppercase tracking-widest text-[var(--color-accent-ink)]">The journey</p>
+            <h2 id="next-steps" className="mt-2 font-serif text-3xl text-[var(--color-primary-text)]">What happens next?</h2>
+            <ol className="mt-6 space-y-6">
+              {[['Discovery', 'We review your brand brief and fragrance preferences.'], ['Consultation', 'Discuss scent direction, bottle styles and batch requirements.'], ['Proposal', 'Explore a private-label quotation tailored to your collection.']].map(([title, description], index) => (
+                <li key={title} className="flex gap-4">
+                  <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--color-borders)] font-serif text-lg text-[var(--color-accent-ink)]">0{index + 1}</span>
+                  <div><h3 className="font-semibold text-[var(--color-primary-text)]">{title}</h3><p className="mt-1 text-sm leading-relaxed text-[var(--color-secondary-text)]">{description}</p></div>
+                </li>
+              ))}
+            </ol>
+          </section>
         </div>
       </div>
     </div>
