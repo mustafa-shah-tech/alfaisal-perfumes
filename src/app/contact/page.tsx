@@ -16,6 +16,7 @@ function ContactFormContent() {
   const brandReference = searchParams.get('brandReference');
 
   const [fragranceList, setFragranceList] = useState<Fragrance[]>([]);
+  const [fragranceSearch, setFragranceSearch] = useState('');
   const [fullName, setFullName] = useState('');
   const [businessName, setBusinessName] = useState('');
   const [phone, setPhone] = useState('');
@@ -111,6 +112,8 @@ function ContactFormContent() {
     }
   };
 
+  const filteredFragrances = fragranceList.filter(frag => frag.name.toLowerCase().includes(fragranceSearch.trim().toLowerCase()));
+
   const whatsappDirectUrl = settings.whatsapp
     ? buildWhatsAppUrl(
         settings.whatsapp,
@@ -177,6 +180,7 @@ function ContactFormContent() {
                     setEmail('');
                     setMessage('');
                     setSelectedFragrances([]);
+                    setFragranceSearch('');
                     setQuantity(QUANTITY_RANGES[0]);
                     setErrorMessage('');
                   }}
@@ -307,10 +311,18 @@ function ContactFormContent() {
                 <legend className="block text-xs font-semibold text-[var(--color-primary-text)] mb-2 uppercase tracking-wider">
                   Fragrances of Interest (Optional)
                 </legend>
-                <p aria-live="polite" className="mb-3 text-xs text-[var(--color-secondary-text)]">{selectedFragrances.length ? selectedFragrances.join(', ') : 'No fragrances selected yet'}</p>
+                <div className="mb-3 flex flex-wrap items-center gap-2">
+                  <p aria-live="polite" className="mr-auto text-xs text-[var(--color-secondary-text)]">{selectedFragrances.length} selected</p>
+                  {selectedFragrances.length > 0 && <button type="button" onClick={() => setSelectedFragrances([])} className="min-h-11 px-2 text-xs font-semibold text-[var(--color-accent-ink)] underline">Clear all</button>}
+                  {selectedFragrances.length > 0 && <div className="flex w-full flex-wrap gap-2">{selectedFragrances.map(name => <button key={name} type="button" aria-label={'Remove ' + name} onClick={() => handleFragranceToggle(name)} className="min-h-11 max-w-full break-words rounded-full border border-[var(--color-control-border)] bg-[var(--color-surface)] px-3 text-xs text-[var(--color-primary-text)]">{name} <span aria-hidden="true">×</span></button>)}</div>}
+                </div>
+                {fragranceList.length > 0 && <div className="mb-3">
+                  <label htmlFor="fragrance-search" className="sr-only">Search fragrances</label>
+                  <input id="fragrance-search" type="search" placeholder="Find a fragrance by name..." value={fragranceSearch} onChange={e => setFragranceSearch(e.target.value)} className="w-full min-h-12 rounded-xl border border-[var(--color-control-border)] px-4 text-base focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ink)]" />
+                </div>}
                 <div className="max-h-64 overflow-y-auto p-3 rounded-xl border border-[var(--color-borders)] bg-[var(--color-background)]/50 grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {fragranceList.length > 0 ? (
-                    fragranceList.map((frag) => {
+                    filteredFragrances.map((frag) => {
                       const isChecked = selectedFragrances.includes(frag.name);
                       return (
                         <label
@@ -339,6 +351,7 @@ function ContactFormContent() {
                       All fragrance library scents can be discussed during consultation.
                     </p>
                   )}
+                  {fragranceList.length > 0 && filteredFragrances.length === 0 && <p className="col-span-full p-3 text-sm text-[var(--color-secondary-text)]">No matching fragrances. Try another name.</p>}
                 </div>
               </fieldset>
 
@@ -357,6 +370,14 @@ function ContactFormContent() {
                 />
               </div>
 
+              <section aria-labelledby="brief-summary" className="rounded-2xl border border-[var(--color-borders)] bg-[var(--color-surface)] p-4 sm:p-5">
+                <h3 id="brief-summary" className="font-serif text-xl text-[var(--color-primary-text)]">Your consultation at a glance</h3>
+                <dl className="mt-3 space-y-2 text-sm">
+                  <div className="flex flex-wrap justify-between gap-2"><dt className="text-[var(--color-secondary-text)]">Brand</dt><dd className="break-words font-medium text-[var(--color-primary-text)]">{businessName.trim() || 'To be discussed'}</dd></div>
+                  <div className="flex flex-wrap justify-between gap-2"><dt className="text-[var(--color-secondary-text)]">Batch size</dt><dd className="font-medium text-[var(--color-primary-text)]">{quantity}</dd></div>
+                  <div className="flex flex-wrap justify-between gap-2"><dt className="text-[var(--color-secondary-text)]">Fragrances</dt><dd className="font-medium text-[var(--color-primary-text)]">{selectedFragrances.length || 'Open to suggestions'}</dd></div>
+                </dl>
+              </section>
               {/* Submit Button */}
               <button
                 type="submit"
