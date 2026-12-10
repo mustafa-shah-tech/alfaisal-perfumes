@@ -214,7 +214,7 @@ export default function AdminDashboardPage() {
         ) : (
           <div className="text-center py-12 bg-[var(--color-background)]/40 rounded-2xl border border-dashed border-[var(--color-borders)]">
             <p className="text-xs text-[var(--color-secondary-text)]">
-              No quote inquiries received yet. They will appear here automatically when visitors submit the contact form.
+              No saved quote inquiries. New quotation requests are handled through WhatsApp.
             </p>
           </div>
         )}

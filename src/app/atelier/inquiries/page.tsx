@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { getInquiries, updateDocument, deleteDocument } from '@/lib/firestore';
 import { Inquiry, InquiryStatus } from '@/types';
-import { INQUIRY_STATUSES } from '@/lib/constants';
+import { INQUIRY_NOTES_MAX_LENGTH, INQUIRY_STATUSES } from '@/lib/constants';
 import { formatDate, inquiriesToCSV, downloadFile } from '@/lib/utils';
 import ConfirmDialog from '@/components/admin/ConfirmDialog';
 
@@ -391,6 +391,7 @@ export default function AdminInquiriesPage() {
                   rows={3}
                   placeholder="Record quote amounts in PKR, sample tracking numbers, or follow-up notes..."
                   value={notesDraft}
+                  maxLength={INQUIRY_NOTES_MAX_LENGTH}
                   onChange={(e) => setNotesDraft(e.target.value)}
                   className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3DACB] text-[#1A1A1A] focus:outline-none focus:ring-1 focus:ring-[#B08D57]"
                 />

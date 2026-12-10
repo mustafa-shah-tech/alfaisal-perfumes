@@ -176,10 +176,10 @@ Before launching publicly, log in to `/admin` and customize the following real-w
 ## 🔒 Security Summary
 
 - **Firestore Rules (`firestore.rules`)**:
-  - Public visitors can **only read** published site content and **create** new inquiries.
-  - Public visitors can **never** view inquiries, read other customers' data, or alter content.
-  - Only authenticated administrators have full read/write access.
+  - Public visitors can read published site content. Client access to create inquiries is disabled, including for administrators.
+  - Only accounts with the boolean `admin: true` claim can read or delete saved inquiries or update the validated inbox fields (`read`, `status`, `notes`).
+  - Unknown Firestore collections are denied to all client accounts.
 - **Storage Rules (`storage.rules`)**:
   - Public can view uploaded images.
   - Only authenticated admins can upload/delete files (restricted to image MIME types and 5MB limit).
-- **Spam Protection**: The public quotation form includes an automated honeypot trap and client-side submission rate limiting.
+- **Quotation intake**: The wizard prepares a WhatsApp message for the visitor to review and send. It does not write to Firestore.

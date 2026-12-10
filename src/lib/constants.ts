@@ -21,6 +21,7 @@ export const FRAGRANCE_FAMILIES = [
 export const FRAGRANCE_GENDERS = ['Men', 'Women', 'Unisex'] as const;
 
 export const INQUIRY_STATUSES = ['New', 'Contacted', 'Quoted', 'Won', 'Closed'] as const;
+export const INQUIRY_NOTES_MAX_LENGTH = 4000;
 
 export const QUANTITY_RANGES = [
   '50 - 100 units',

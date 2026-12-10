@@ -73,13 +73,21 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Inquiries: Public can CREATE only (with required validation); Admin full read/write
+    // Client SDKs cannot create inquiries. Keep intake disabled until a trusted writer is verified.
     match /inquiries/{doc} {
-      allow create: if true
-        && request.resource.data.fullName is string
-        && request.resource.data.email is string
-        && request.resource.data.phone is string;
-      allow read, update, delete: if isAdmin();
+      function validInboxUpdate() {
+        let changed = request.resource.data.diff(resource.data).affectedKeys();
+        let next = request.resource.data;
+        // Validate only changed fields so staff can maintain existing records without migrating them.
+        return changed.hasOnly(['read', 'status', 'notes'])
+          && (!changed.hasAny(['read']) || next.get('read', null) is bool)
+          && (!changed.hasAny(['status']) || next.get('status', null) in ['New', 'Contacted', 'Quoted', 'Won', 'Closed'])
+          && (!changed.hasAny(['notes']) || (next.get('notes', null) is string && next.notes.size() <= 4000));
+      }
+
+      allow create: if false;
+      allow get, list, delete: if isAdmin();
+      allow update: if isAdmin() && validInboxUpdate();
     }
 
     // Private media catalog; removing metadata never deletes hosted assets.

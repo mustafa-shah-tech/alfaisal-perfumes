@@ -9,8 +9,7 @@ test('quotation review leaves the inquiry unsent until the customer sends it in 
  assert.match(wizard, /WhatsApp is currently unavailable/);
  assert.doesNotMatch(wizard, /submitInquiry\(/);
 });
-test('unconfigured Firebase cannot acknowledge an inquiry',()=>{
- const s=read('src/lib/firestore.ts').split('export async function submitInquiry')[1];
- assert.match(s,/if \(!isFirebaseConfigured \|\| !db\?\.app\)/);
- assert.match(s,/throw new Error/);
+test('the application provides no public Firestore inquiry submission helper', () => {
+ assert.doesNotMatch(read('src/lib/firestore.ts'), /submitInquiry|addDocument\(['"]inquiries['"]/);
+ assert.doesNotMatch(read('src/app/contact/page.tsx'), /submitInquiry|addDocument/);
 });
