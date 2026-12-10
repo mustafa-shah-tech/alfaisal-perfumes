@@ -64,6 +64,7 @@ const inter = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://alfaisalperfumes.store'),
+  alternates: { canonical: '/' },
   robots: { index: false, follow: false }, // Remove only after launch readiness is verified.
   title: "Alfaisal Perfumes — Custom Private Label Perfumes",
   description:
