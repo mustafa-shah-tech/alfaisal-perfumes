@@ -20,9 +20,9 @@ function ContactFormContent() {
   const [businessName, setBusinessName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [selectedFragrances, setSelectedFragrances] = useState<string[]>([]);
+  const [selectedFragrances, setSelectedFragrances] = useState<string[]>(() => preselectedFragrance ? [preselectedFragrance] : []);
   const [quantity, setQuantity] = useState<string>(QUANTITY_RANGES[0]);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(() => brandReference ? `I am interested in creating a brand concept similar to "${brandReference}".` : '');
   const [honeypot, setHoneypot] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
@@ -57,15 +57,6 @@ function ContactFormContent() {
     loadFragrances();
   }, []);
 
-  // Pre-fill fragrance or brand reference if provided in URL
-  useEffect(() => {
-    if (preselectedFragrance && !selectedFragrances.includes(preselectedFragrance)) {
-      setSelectedFragrances([preselectedFragrance]);
-    }
-    if (brandReference && !message) {
-      setMessage(`I am interested in creating a brand concept similar to "${brandReference}".`);
-    }
-  }, [preselectedFragrance, brandReference]);
 
   const handleFragranceToggle = (fragName: string) => {
     setSelectedFragrances((prev) =>

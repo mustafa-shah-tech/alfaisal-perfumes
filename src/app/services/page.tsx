@@ -56,7 +56,6 @@ const DEFAULT_SERVICES: ServicesContent = {
 
 export default function ServicesPage() {
   const [content, setContent] = useState<ServicesContent>(DEFAULT_SERVICES);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function load() {
@@ -65,8 +64,6 @@ export default function ServicesPage() {
         if (data) setContent({ ...DEFAULT_SERVICES, ...data });
       } catch (err) {
         console.warn('Using default services content:', err);
-      } finally {
-        setLoading(false);
       }
     }
     load();
