@@ -379,6 +379,13 @@ function ContactFormContent() {
               We welcome prospective business owners, boutiques, and retail brands to reach out through our verified contact channels.
             </p>
 
+            {settings.socialLinks?.tiktok && (
+              <a href={settings.socialLinks.tiktok} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 rounded-2xl border border-[var(--color-borders)] bg-white p-4 text-[var(--color-primary-text)] hover:border-[var(--color-accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-4">
+                <svg aria-hidden="true" className="h-6 w-6 shrink-0 fill-current" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 1 1-2.31-2.9V9.4A6.34 6.34 0 1 0 15.82 15.66V8.71a8.28 8.28 0 0 0 4.84 1.55V6.69z" /></svg>
+                <span className="min-w-0 flex-1"><span className="block font-semibold">Follow us on TikTok</span><span className="block text-xs text-[var(--color-secondary-text)]">Explore Alfaisal Perfumes</span></span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            )}
             <div className="space-y-4 pt-2">
               {/* Address */}
               {settings.address && (

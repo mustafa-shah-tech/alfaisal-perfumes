@@ -15,11 +15,11 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   subHeadline: 'We build your perfume business, from the first fragrance to the finished bottle.',
   favicon: '',
   phone: '',
-  whatsapp: '',
+  whatsapp: '923478416672',
   whatsappMessage: 'Hello! I am interested in creating a custom perfume brand with Alfaisal Perfumes.',
   email: '',
   address: 'Malakand, Khyber Pakhtunkhwa (KPK), Pakistan',
-  socialLinks: {},
+  socialLinks: { tiktok: 'https://www.tiktok.com/@alfaisal_perfumes1' },
   footerText: '© Alfaisal Perfumes. All rights reserved.',
 };
 
