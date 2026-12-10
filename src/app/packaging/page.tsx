@@ -1,14 +1,13 @@
-'use client';
-
-import { isDesignPreview } from '@/lib/firebase';
-
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
-import PublicLayout from '@/components/layout/PublicLayout';
-import { getPackagingOptions } from '@/lib/firestore';
-import { PackagingOption } from '@/types';
 import { placeholderImage } from '@/lib/utils';
+import Link from 'next/link';
+import PublicLayout from '@/components/layout/PublicLayout';
+import { isDesignPreview } from '@/lib/firebase';
+import { getPublicPackaging, loadPublicSettings } from '@/lib/public-page-data';
+import type { PackagingOption } from '@/types';
+
+// Check publication on each request so removed content is not served from a page cache.
+export const dynamic = 'force-dynamic';
 
 const SEED_PACKAGING: PackagingOption[] = [
   {
@@ -67,25 +66,14 @@ const SEED_PACKAGING: PackagingOption[] = [
   },
 ];
 
-export default function PackagingPage() {
-  const [options, setOptions] = useState<PackagingOption[]>(isDesignPreview ? SEED_PACKAGING : []);
-
-  useEffect(() => {
-    async function load() {
-      try {
-        const data = await getPackagingOptions(true);
-        if (!isDesignPreview) {
-          setOptions(data);
-        }
-      } catch (err) {
-        console.warn('Using seed packaging:', err);
-      }
-    }
-    load();
-  }, []);
+export default async function PackagingPage() {
+  const [options, settings] = await Promise.all([
+    process.env.NODE_ENV === 'development' && isDesignPreview ? SEED_PACKAGING : getPublicPackaging(),
+    loadPublicSettings(),
+  ]);
 
   return (
-    <PublicLayout>
+    <PublicLayout initialSettings={settings}>
       <div className="py-10 sm:py-12 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Title */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
@@ -113,6 +101,7 @@ export default function PackagingPage() {
                   src={item.imageUrl || placeholderImage(500, 400, item.title, 'bottle')}
                   alt={item.title}
                   fill
+                  sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
                   className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
@@ -136,6 +125,11 @@ export default function PackagingPage() {
               </div>
             </div>
           ))}
+          {options.length === 0 && (
+            <p className="col-span-full text-center py-10 text-sm text-[var(--color-secondary-text)]">
+              Packaging options are currently unavailable.
+            </p>
+          )}
         </div>
 
         {/* Customization Advisory */}

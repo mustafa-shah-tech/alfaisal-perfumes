@@ -1,14 +1,13 @@
-'use client';
-
-import { isDesignPreview } from '@/lib/firebase';
-
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
-import PublicLayout from '@/components/layout/PublicLayout';
-import { getPortfolio } from '@/lib/firestore';
-import { PortfolioItem } from '@/types';
 import { placeholderImage } from '@/lib/utils';
+import Link from 'next/link';
+import PublicLayout from '@/components/layout/PublicLayout';
+import { isDesignPreview } from '@/lib/firebase';
+import { getPublicPortfolio, loadPublicSettings } from '@/lib/public-page-data';
+import type { PortfolioItem } from '@/types';
+
+// Check publication on each request so removed content is not served from a page cache.
+export const dynamic = 'force-dynamic';
 
 const SEED_PORTFOLIO: PortfolioItem[] = [
   {
@@ -49,25 +48,14 @@ const SEED_PORTFOLIO: PortfolioItem[] = [
   },
 ];
 
-export default function PortfolioPage() {
-  const [items, setItems] = useState<PortfolioItem[]>(isDesignPreview ? SEED_PORTFOLIO : []);
-
-  useEffect(() => {
-    async function load() {
-      try {
-        const data = await getPortfolio(true);
-        if (!isDesignPreview) {
-          setItems(data);
-        }
-      } catch (err) {
-        console.warn('Using seed portfolio:', err);
-      }
-    }
-    load();
-  }, []);
+export default async function PortfolioPage() {
+  const [items, settings] = await Promise.all([
+    process.env.NODE_ENV === 'development' && isDesignPreview ? SEED_PORTFOLIO : getPublicPortfolio(),
+    loadPublicSettings(),
+  ]);
 
   return (
-    <PublicLayout>
+    <PublicLayout initialSettings={settings}>
       <div className="py-10 sm:py-12 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Title */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
@@ -95,6 +83,7 @@ export default function PortfolioPage() {
                   src={item.imageUrl || placeholderImage(600, 450, item.brandName, 'brand')}
                   alt={item.brandName}
                   fill
+                  sizes="(max-width: 767px) 100vw, 50vw"
                   className="object-cover group-hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
@@ -127,6 +116,11 @@ export default function PortfolioPage() {
               </div>
             </div>
           ))}
+          {items.length === 0 && (
+            <p className="col-span-full text-center py-10 text-sm text-[var(--color-secondary-text)]">
+              Portfolio projects are currently unavailable.
+            </p>
+          )}
         </div>
 
         {/* CTA */}

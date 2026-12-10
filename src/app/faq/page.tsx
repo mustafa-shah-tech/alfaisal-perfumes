@@ -1,12 +1,11 @@
-'use client';
-
-import { isDesignPreview } from '@/lib/firebase';
-
-import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import PublicLayout from '@/components/layout/PublicLayout';
-import { getFAQs } from '@/lib/firestore';
-import { FAQ } from '@/types';
+import { isDesignPreview } from '@/lib/firebase';
+import { getPublicFAQs, loadPublicSettings } from '@/lib/public-page-data';
+import type { FAQ } from '@/types';
+
+// Check publication on each request so removed content is not served from a page cache.
+export const dynamic = 'force-dynamic';
 
 const SEED_FAQS: FAQ[] = [
   {
@@ -91,30 +90,14 @@ const SEED_FAQS: FAQ[] = [
   },
 ];
 
-export default function FAQPage() {
-  const [faqs, setFaqs] = useState<FAQ[]>(isDesignPreview ? SEED_FAQS : []);
-  const [openIds, setOpenIds] = useState<Record<string, boolean>>({ 'faq-1': true, 'faq-2': true });
-
-  useEffect(() => {
-    async function load() {
-      try {
-        const data = await getFAQs(true);
-        if (!isDesignPreview) {
-          setFaqs(data);
-        }
-      } catch (err) {
-        console.warn('Using seed FAQs:', err);
-      }
-    }
-    load();
-  }, []);
-
-  const toggleFAQ = (id: string) => {
-    setOpenIds((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
+export default async function FAQPage() {
+  const [faqs, settings] = await Promise.all([
+    process.env.NODE_ENV === 'development' && isDesignPreview ? SEED_FAQS : getPublicFAQs(),
+    loadPublicSettings(),
+  ]);
 
   return (
-    <PublicLayout>
+    <PublicLayout initialSettings={settings}>
       <div className="py-10 sm:py-12 md:py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-16">
@@ -132,41 +115,32 @@ export default function FAQPage() {
 
         {/* Accordion */}
         <div className="space-y-3 sm:space-y-4 mb-14 sm:mb-20">
-          {faqs.map((faq) => {
-            const isOpen = !!openIds[faq.id];
-            return (
-              <div
-                key={faq.id}
-                className="bg-white rounded-2xl border border-[var(--color-borders)] overflow-hidden transition-all duration-200 shadow-sm hover:shadow"
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleFAQ(faq.id)}
-                  className="w-full px-4 py-4 sm:px-6 sm:py-5 min-h-[44px] text-left flex items-center justify-between gap-4 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ink)] focus:ring-inset"
-                  aria-expanded={isOpen}
-                >
-                  <span className="font-serif text-lg sm:text-xl font-semibold text-[var(--color-primary-text)]">
-                    {faq.question}
-                  </span>
-                  <div
-                    className={`w-7 h-7 rounded-full bg-[var(--color-surface)] flex items-center justify-center flex-shrink-0 text-[var(--color-accent-ink)] transition-transform duration-300 ${
-                      isOpen ? 'rotate-180 brand-action' : ''
-                    }`}
-                  >
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </div>
-                </button>
-
-                {isOpen && (
-                  <div className="px-6 pb-6 pt-1 text-sm sm:text-base text-[var(--color-secondary-text)] leading-relaxed border-t border-[var(--color-borders)]/40 animate-fadeIn">
-                    {faq.answer}
-                  </div>
-                )}
+          {faqs.map((faq) => (
+            <details
+              key={faq.id}
+              open={faq.id === 'faq-1' || faq.id === 'faq-2'}
+              className="group bg-white rounded-2xl border border-[var(--color-borders)] overflow-hidden transition-all duration-200 shadow-sm hover:shadow"
+            >
+              <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer w-full px-4 py-4 sm:px-6 sm:py-5 min-h-[44px] text-left flex items-center justify-between gap-4 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ink)] focus:ring-inset">
+                <span className="font-serif text-lg sm:text-xl font-semibold text-[var(--color-primary-text)]">
+                  {faq.question}
+                </span>
+                <span aria-hidden="true" className="w-7 h-7 rounded-full bg-[var(--color-surface)] flex items-center justify-center shrink-0 text-[var(--color-accent-ink)] transition-transform duration-300 group-open:rotate-180">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </span>
+              </summary>
+              <div className="px-6 pb-6 pt-1 text-sm sm:text-base text-[var(--color-secondary-text)] leading-relaxed border-t border-[var(--color-borders)]/40">
+                {faq.answer}
               </div>
-            );
-          })}
+            </details>
+          ))}
+          {faqs.length === 0 && (
+            <p className="text-center py-10 text-sm text-[var(--color-secondary-text)]">
+              Published answers are currently unavailable.
+            </p>
+          )}
         </div>
 
         {/* Still Have Questions Box */}

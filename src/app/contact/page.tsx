@@ -1,27 +1,13 @@
 import PublicLayout from '@/components/layout/PublicLayout';
-import { getSettings } from '@/lib/firestore';
-import { mergeSiteSettings } from '@/lib/site-settings';
+import { loadPublicSettings } from '@/lib/public-page-data';
 import { buildWhatsAppUrl } from '@/lib/utils';
 import ContactQuotation from './ContactQuotation';
 
 // Prerender the page with the current public contact settings and refresh them periodically.
 export const revalidate = 60;
 
-async function loadContactSettings() {
-  // Keep the public page available even if the settings read stalls.
-  let timeout: ReturnType<typeof setTimeout> | undefined;
-  try {
-    const deadline = new Promise<null>(resolve => {
-      timeout = setTimeout(() => resolve(null), 1500);
-    });
-    return mergeSiteSettings(await Promise.race([getSettings(), deadline]));
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
 export default async function ContactPage() {
-  const settings = await loadContactSettings();
+  const settings = await loadPublicSettings();
   const whatsappDirectUrl = settings.whatsapp ? buildWhatsAppUrl(settings.whatsapp, 'Hello Alfaisal Perfumes, I would like to request a quote for my brand.') : '';
 
   return (

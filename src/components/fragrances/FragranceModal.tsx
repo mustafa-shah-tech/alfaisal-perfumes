@@ -4,11 +4,11 @@ import { useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Sparkles, Heart, Compass, X } from 'lucide-react';
-import { Fragrance } from '@/types';
+import type { FragranceDisplay } from '@/types';
 import { buildWhatsAppUrl, placeholderImage } from '@/lib/utils';
 
 interface FragranceModalProps {
-  fragrance: Fragrance | null;
+  fragrance: FragranceDisplay | null;
   whatsappNumber?: string;
   onClose: () => void;
 }

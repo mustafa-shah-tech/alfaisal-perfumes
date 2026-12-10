@@ -1,15 +1,16 @@
 'use client';
 
 import Image from 'next/image';
-import { Fragrance } from '@/types';
+import type { FragranceDisplay } from '@/types';
 import { placeholderImage } from '@/lib/utils';
 
-interface FragranceCardProps {
-  fragrance: Fragrance;
-  onClick?: (fragrance: Fragrance) => void;
+interface FragranceCardProps<T extends FragranceDisplay> {
+  fragrance: T;
+  onClick?: (fragrance: T) => void;
+  showDescription?: boolean;
 }
 
-export default function FragranceCard({ fragrance, onClick }: FragranceCardProps) {
+export default function FragranceCard<T extends FragranceDisplay>({ fragrance, onClick, showDescription = false }: FragranceCardProps<T>) {
   return (
     <button
       type="button"
@@ -42,6 +43,10 @@ export default function FragranceCard({ fragrance, onClick }: FragranceCardProps
         <span className="inline-flex w-fit rounded-md border border-[var(--color-accent)]/20 bg-[var(--color-accent)]/10 px-2.5 py-0.5 text-[11px] font-medium text-[var(--color-accent-ink)]">
           {fragrance.family}
         </span>
+
+        {showDescription && fragrance.description && (
+          <p className="line-clamp-3 text-xs leading-relaxed text-[var(--color-secondary-text)]">{fragrance.description}</p>
+        )}
 
         {/* Top notes preview */}
         {fragrance.notesTop && (

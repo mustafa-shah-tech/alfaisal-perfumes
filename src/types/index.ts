@@ -119,6 +119,11 @@ export interface Fragrance {
   createdAt: string;
 }
 
+export type FragranceDisplay = Pick<Fragrance, 'id' | 'name' | 'description' | 'notesTop' | 'notesHeart' | 'notesBase' | 'imageUrl'> & {
+  family: string;
+  gender: string;
+};
+
 // --- Packaging Option ---
 export interface PackagingOption {
   id: string;
