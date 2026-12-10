@@ -90,15 +90,15 @@ export const metadata: Metadata = {
       "Premium custom private label perfume manufacturing. Your brand, our craft.",
     type: "website",
     images: [{
-      url: "/brand/social/open-graph.png",
+      url: "/share/home",
       width: 1200,
       height: 630,
-      alt: "Gold Al-Faisal Perfumes monogram and wordmark on charcoal",
+      alt: "Alfaisal Perfumes homepage cover",
     }],
   },
   twitter: {
     card: "summary_large_image",
-    images: [{ url: "/brand/social/open-graph.png", alt: "Al-Faisal Perfumes" }],
+    images: [{ url: "/share/home", alt: "Al-Faisal Perfumes" }],
   },
 };
 
