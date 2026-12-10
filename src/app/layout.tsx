@@ -78,6 +78,7 @@ export const metadata: Metadata = {
   ],
   icons: {
     icon: [
+      { url: "/brand/icons/icon-192.png", type: "image/png", sizes: "192x192" },
       { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
       { url: "/brand/icons/favicon.svg", type: "image/svg+xml", sizes: "any" },
     ],
@@ -101,6 +102,49 @@ export const metadata: Metadata = {
   },
 };
 
+const businessSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://alfaisalperfumes.store/#organization",
+      "name": "Alfaisal Perfumes",
+      "url": "https://alfaisalperfumes.store/",
+      "logo": "https://alfaisalperfumes.store/brand/icons/icon-512.png",
+      "sameAs": [
+        "https://www.tiktok.com/@alfaisal_perfumes1"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "sales",
+        "url": "https://wa.me/923478416672"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://alfaisalperfumes.store/#website",
+      "name": "Alfaisal Perfumes",
+      "url": "https://alfaisalperfumes.store/",
+      "publisher": {
+        "@id": "https://alfaisalperfumes.store/#organization"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://alfaisalperfumes.store/#private-label-service",
+      "name": "Private-label perfume manufacturing",
+      "url": "https://alfaisalperfumes.store/services",
+      "provider": {
+        "@id": "https://alfaisalperfumes.store/#organization"
+      },
+      "areaServed": {
+        "@type": "Country",
+        "name": "Pakistan"
+      }
+    }
+  ]
+};
+
 export default function RootLayout({
   children,
 }: {
@@ -112,6 +156,7 @@ export default function RootLayout({
       className={`${cormorant.variable} ${inter.variable} h-full`}
     >
       <body className="min-h-full flex flex-col antialiased">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(businessSchema).replace(/</g, '\\u003c') }} />
         <Providers>{children}</Providers>
       </body>
     </html>
