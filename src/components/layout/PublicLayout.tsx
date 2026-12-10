@@ -12,13 +12,15 @@ import Footer from './Footer';
 import WhatsAppButton from './WhatsAppButton';
 import { useSettings } from '@/hooks/useSettings';
 import { NAV_LINKS } from '@/lib/constants';
+import type { SiteSettings } from '@/types';
 
 interface PublicLayoutProps {
   children: ReactNode;
+  initialSettings?: SiteSettings;
 }
 
-export default function PublicLayout({ children }: PublicLayoutProps) {
-  const { settings } = useSettings();
+export default function PublicLayout({ children, initialSettings }: PublicLayoutProps) {
+  const { settings } = useSettings(initialSettings);
   const pathname = usePathname();
   const isHome = pathname === '/';
   const [openDrawerPath, setOpenDrawerPath] = useState<string | null>(null);

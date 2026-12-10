@@ -1,6 +1,6 @@
 import Image from 'next/image';
 
-export default function Loading() {
+export default function AtelierLoading() {
   return (
     <div role="status" className="flex min-h-screen flex-col items-center justify-center gap-5 bg-background">
       <Image src="/brand/logos/monogram-light-surface.svg" width={57} height={64} alt="" />
