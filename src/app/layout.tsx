@@ -65,7 +65,7 @@ const inter = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL('https://alfaisalperfumes.store'),
   alternates: { canonical: '/' },
-  robots: { index: false, follow: false }, // Remove only after launch readiness is verified.
+  robots: { index: true, follow: true }, // Public indexing authorized by the owner; Atelier retains its independent X-Robots-Tag.
   title: "Alfaisal Perfumes — Custom Private Label Perfumes",
   description:
     "Alfaisal Perfumes specializes in custom private label perfume manufacturing. From concept to shelf — premium fragrances crafted for your brand.",
