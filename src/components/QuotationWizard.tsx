@@ -23,12 +23,29 @@ export default function QuotationWizard({ whatsapp, fragrance = '', brandReferen
   const number = whatsapp.replace(/[^0-9]/g, '');
   const validNumber = /^[1-9][0-9]{7,14}$/.test(number);
   const message = [
-    'Hello Alfaisal Perfumes! I would like a quotation.',
-    ...questions.map((q, i) => q.title + ' ' + (answers[i] || '')),
-    'Name: ' + name.trim(),
-    'Brand: ' + (brand.trim() || 'To be discussed'),
-    ...(fragrance ? ['Fragrance reference: ' + fragrance.slice(0, 150)] : []),
-    ...(brandReference ? ['Brand reference: ' + brandReference.slice(0, 150)] : []),
+    '*ALFAISAL PERFUMES*',
+    '*New Private Label Inquiry*',
+    '',
+    'Hello! I am interested in your perfume manufacturing services and would like to request a quotation.',
+    '',
+    '*Customer Details*',
+    '*Name:* ' + name.trim(),
+    '*Brand:* ' + (brand.trim() || 'To be discussed'),
+    '',
+    '*Project Requirements*',
+    '*Project type:* ' + (answers[0] || 'Not sure yet'),
+    '*Batch quantity:* ' + (answers[1] || 'Not sure yet'),
+    '*Fragrance preference:* ' + (answers[2] || 'Open to suggestions'),
+    '*Business stage:* ' + (answers[3] || 'Not specified'),
+    ...(fragrance ? ['*Fragrance reference:* ' + fragrance.slice(0, 150)] : []),
+    ...(brandReference ? ['*Brand reference:* ' + brandReference.slice(0, 150)] : []),
+    '',
+    'Kindly provide further guidance, pricing and available options.',
+    '',
+    'Thank you!',
+    '',
+    '━━━━━━━━━━━━━━',
+    '_Submitted via alfaisalperfumes.store_',
   ].join('\n');
   function go(next: number) {
     setStep(next);
