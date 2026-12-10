@@ -34,17 +34,14 @@ async function isAdministrator(user: User): Promise<boolean> {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => Boolean(isFirebaseConfigured && auth?.app));
   const signingIn = useRef(false);
   const pendingFactor = useRef<MultiFactorResolver | null>(null);
   const [totpRequired, setTotpRequired] = useState(false);
   const cancelTotp = () => { pendingFactor.current = null; setTotpRequired(false); };
 
   useEffect(() => {
-    if (!isFirebaseConfigured || !auth?.app) {
-      setLoading(false);
-      return;
-    }
+    if (!isFirebaseConfigured || !auth?.app) return;
     let active = true;
     let revision = 0;
     const unsubscribe = onIdTokenChanged(auth, async (candidate) => {

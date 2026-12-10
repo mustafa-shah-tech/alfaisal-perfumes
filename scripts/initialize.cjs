@@ -1,6 +1,9 @@
 // Run from the trusted Cloud Shell directory with firebase-admin installed.
 // Uses Application Default Credentials. Never run from the browser.
+// CommonJS is intentional for the standalone Cloud Shell command.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { initializeApp } = require('firebase-admin/app');
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { getFirestore } = require('firebase-admin/firestore');
 const projectId = 'alfaisal-perfumes';
 if (process.argv[2] !== '--initialize' || process.argv[3] !== projectId) {

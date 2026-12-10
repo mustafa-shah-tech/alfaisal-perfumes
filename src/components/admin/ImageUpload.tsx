@@ -54,16 +54,17 @@ export default function ImageUpload({ label = 'Image', value, onChange, folder }
   const [library, setLibrary] = useState<{url: string; name: string}[] | null>(null);
   const [libraryLoading, setLibraryLoading] = useState(false);
   useEffect(() => {
-    if (!pending) { setPreview(''); return; }
+    if (!pending) return;
     const url = URL.createObjectURL(pending);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
+    let active = true;
+    queueMicrotask(() => { if (active) setPreview(url); });
+    return () => { active = false; URL.revokeObjectURL(url); };
   }, [pending]);
   useEffect(() => () => xhr.current?.abort(), []);
 
   async function select(file?: File) {
     if (!file || lock.current) return;
-    lock.current = true; setBusy(true); setError(''); setPending(null);
+    lock.current = true; setBusy(true); setError(''); setPending(null); setPreview('');
     try { setPending(await prepareImage(file)); }
     catch (err) { setError(err instanceof Error ? err.message : 'Unable to prepare image.'); }
     finally { lock.current = false; setBusy(false); if (input.current) input.current.value = ''; }
