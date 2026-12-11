@@ -3,7 +3,8 @@
 import { useState, useRef, useEffect, useId } from 'react';
 import Image from 'next/image';
 import { collection, getDocsFromServer, query, orderBy, limit } from 'firebase/firestore';
-import { auth, db } from '@/lib/firebase';
+import { auth } from '@/lib/atelier-auth';
+import { db } from '@/lib/firebase';
 import { isAllowedImageUrl } from '@/lib/media-url';
 
 interface ImageUploadProps {

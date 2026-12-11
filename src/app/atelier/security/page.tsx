@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { EmailAuthProvider, reauthenticateWithCredential, sendEmailVerification, reload, multiFactor, TotpMultiFactorGenerator, type TotpSecret } from 'firebase/auth';
 import { useAuth } from '@/contexts/AuthContext';
-import { auth } from '@/lib/firebase';
+import { auth } from '@/lib/atelier-auth';
 
 export default function SecurityPage() {
   const { user, logout } = useAuth();

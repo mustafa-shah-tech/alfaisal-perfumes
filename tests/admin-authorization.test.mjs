@@ -19,3 +19,10 @@ test('admin interface requires claims and has no demo login', () => {
   assert.doesNotMatch(source, /localStorage|demo-admin-id/);
   assert.doesNotMatch(read('src/app/atelier/login/page.tsx'), /admin123/);
 });
+
+test('Atelier owns authentication and the public Firebase initializer does not load Auth', () => {
+  assert.doesNotMatch(read('src/app/layout.tsx'), /AuthProvider|AuthContext/);
+  assert.doesNotMatch(read('src/lib/firebase.ts'), /firebase\/auth|atelier-auth|getAuth\(/);
+  assert.match(read('src/app/atelier/layout.tsx'), /<AuthProvider>[\s\S]*<AdminLayout>/);
+  assert.match(read('src/lib/atelier-auth.ts'), /getAuth\(app\)/);
+});

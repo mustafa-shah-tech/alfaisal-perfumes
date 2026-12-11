@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useEffect, useState, useRef, ReactNode } from 'react';
 import { User, onIdTokenChanged, signInWithEmailAndPassword, signOut, updatePassword, setPersistence, browserSessionPersistence, getMultiFactorResolver, TotpMultiFactorGenerator, type MultiFactorError, type MultiFactorResolver } from 'firebase/auth';
-import { auth, isFirebaseConfigured } from '@/lib/firebase';
+import { auth } from '@/lib/atelier-auth';
+import { isFirebaseConfigured } from '@/lib/firebase';
 import { ADMIN_IDLE_MS, isIdleExpired } from '@/lib/admin-idle';
 
 const activityKey = (uid: string) => 'atelier:last-activity:' + uid;

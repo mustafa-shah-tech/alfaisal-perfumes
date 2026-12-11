@@ -1,10 +1,11 @@
 'use client';
 
+/* eslint-disable @next/next/no-html-link-for-pages -- Use a fresh document when navigating from Atelier to the public site. */
+
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { sendPasswordResetEmail } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { auth } from '@/lib/atelier-auth';
 import { useAuth } from '@/contexts/AuthContext';
 import BrandSignature from '@/components/layout/BrandSignature';
 
@@ -48,9 +49,9 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-md bg-white rounded-brand-panel p-8 sm:p-10 border border-[var(--color-borders)] shadow-xl space-y-7">
         {/* Brand header */}
         <div className="text-center">
-          <Link href="/" className="inline-block rounded-brand-control">
+          <a href="/" className="inline-block rounded-brand-control">
             <BrandSignature />
-          </Link>
+          </a>
           <span className="brand-divider mx-auto mt-5 mb-3" aria-hidden="true" />
           <h1 className="font-serif text-3xl font-semibold">
             Staff Administration Portal
@@ -136,12 +137,12 @@ export default function AdminLoginPage() {
           finally { setNotice('If the address is eligible, a reset email will be sent. Password reset does not remove authenticator verification.'); setLoading(false); }
         }}>Forgot password?</button>}
         <div className="pt-2 border-t border-[var(--color-borders)] text-center">
-          <Link
+          <a
             href="/"
             className="text-xs text-[var(--color-secondary-text)] hover:text-[var(--color-primary-text)] transition-colors"
           >
             ← Back to public website
-          </Link>
+          </a>
         </div>
       </div>
     </div>

@@ -2,12 +2,16 @@
 
 import { useState, useEffect, ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { useAuth } from '@/contexts/AuthContext';
+import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import AdminSidebar from '@/components/admin/AdminSidebar';
 import AdminHeader from '@/components/admin/AdminHeader';
 import { getInquiries } from '@/lib/firestore';
 
-export default function AdminLayout({ children }: { children: ReactNode }) {
+export default function AtelierLayout({ children }: { children: ReactNode }) {
+  return <AuthProvider><AdminLayout>{children}</AdminLayout></AuthProvider>;
+}
+
+function AdminLayout({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   const pathname = usePathname();
   const router = useRouter();

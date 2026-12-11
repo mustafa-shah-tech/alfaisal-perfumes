@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "@/styles/globals.css";
-import { Providers } from "./providers";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 
 const cormorant = localFont({
   src: [
@@ -157,7 +157,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col antialiased">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(businessSchema).replace(/</g, '\\u003c') }} />
-        <Providers>{children}</Providers>
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );
