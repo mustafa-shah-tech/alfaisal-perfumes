@@ -1,9 +1,11 @@
 # 🌸 Alfaisal Perfumes — Custom Private-Label Perfume Website & Admin Portal
 
+<p align="center"><img src="public/brand/logos/monogram-gold.svg" alt="Alfaisal Perfumes AF monogram" width="96" /></p>
+
 > **"Your Name. Your Scent. Your Perfume Brand."**  
 > Private-label spray perfume manufacturing (EDP / EDT) based in **Malakand, Khyber Pakhtunkhwa (KPK), Pakistan**.
 
-Alfaisal Perfumes creates custom-branded spray perfumes for boutiques, salons, clothing brands, retailers, gift companies, and visionary entrepreneurs. This website is an award-grade, high-conversion consultation and quote-request platform with a **complete, beginner-friendly Admin Panel** that allows the business owner to manage all content, fragrances, and quote requests without touching code.
+Alfaisal Perfumes creates custom-branded spray perfumes for boutiques, salons, clothing brands, retailers, gift companies, and visionary entrepreneurs. This website is an consultation and quote-request platform with a **complete, beginner-friendly Admin Panel** that allows the business owner to manage all content, fragrances, and quote requests without touching code.
 
 ---
 
